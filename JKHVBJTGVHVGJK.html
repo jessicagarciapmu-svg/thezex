@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRUPO THEZE - Gestão Agrícola</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* Variáveis de Cores e Estilos Centralizadas */
+:root {
+--cor-principal: #1A3E29;
+--cor-secundaria: #4CAF50;
+--cor-fundo-claro: #E8F5E9;
+--cor-fundo-card: #FFFFFF;
+--cor-botoes: #6AB04C;
+--cor-remover: #E53935;
+--cor-editar: #1E88E5;
+--cor-vendas: #FF9800;
+--cor-sombra: 0 4px 12px rgba(0,0,0,0.08);
+--transicao: all 0.3s ease-in-out;
+--borda-card: 15px;
+--sombra-card-hover: 0 10px 30px rgba(0,0,0,0.12);
+}
+/* Estilos Globais */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: 'Montserrat', sans-serif;
+background: #f4f7f6;
+color: var(--cor-principal);
+min-height: 100vh;
+line-height: 1.6;
+}
+
+/* === CABEÇALHO INTELIGENTE (ESCONDE AO ROLAR) === */
+header {
+    background: linear-gradient(120deg, var(--cor-principal), #2e7d32);
+    color: #fff;
+    padding: 15px 40px;
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    z-index: 1000;
+    transition: top 0.4s ease-in-out;
+}
+
+header.header-hidden {
+    top: -160px; /* Altura suficiente para esconder o cabeçalho */
+}
+
+.header-left, .header-right, .header-center {
+flex: 1;
+display: flex;
+align-items: center;
+}
+.header-left {
+justify-content: flex-start;
+gap: 20px;
+}
+.header-center {
+justify-content: center;
+text-align: center;
+flex-direction: column;
+}
+.header-right {
+justify-content: flex-end;
+}
+.logo img {
+max-height: 70px;
+width: auto;
+transition: transform 0.3s ease;
+}
+.logo img:hover {
+transform: scale(1.05);
+}
+.header-center h1 {
+font-family: 'Playfair Display', serif;
+font-size: 2.5rem;
+margin: 0 0 10px 0;
+letter-spacing: 2px;
+text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+}
+.logo-group {
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 30px;
+}
+.logo-group img {
+max-height: 100px;
+width: auto;
+transition: transform 0.3s ease;
+}
+.logo-group img:hover {
+transform: scale(1.05);
+}
+.container {
+margin: 35px auto;
+width: 95%;
+max-width: 1400px;
+display: flex;
+flex-direction: column;
+gap: 30px;
+}
+.card {
+background: var(--cor-fundo-card);
+padding: 30px;
+border-radius: var(--borda-card);
+box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+border: 1px solid #e0e0e0;
+}
+.card:hover {
+transform: translateY(-5px);
+box-shadow: var(--sombra-card-hover);
+}
+h2, h3.form-section-title {
+font-size: 1.8rem;
+color: var(--cor-principal);
+margin-bottom: 25px;
+font-weight: 600;
+border-bottom: 2px solid var(--cor-secundaria);
+padding-bottom: 10px;
+}
+h3.form-section-title {
+    font-size: 1.3rem;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border-bottom: none;
+    border-left: 4px solid var(--cor-secundaria);
+    padding-left: 15px;
+    padding-bottom: 0;
+}
+.form-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 25px 20px;
+}
+.form-group {
+display: flex;
+flex-direction: column;
+position: relative;
+}
+.form-group label {
+font-weight: 500;
+margin-bottom: 8px;
+color: var(--cor-principal);
+font-size: 0.9rem;
+}
+.form-group label.required::after {
+    content: ' *';
+    color: var(--cor-remover);
+}
+form input, .filtro-input, select, textarea {
+width: 100%;
+padding: 15px;
+border-radius: 10px;
+border: 1px solid #e0e0e0;
+font-size: 1rem;
+font-family: 'Montserrat', sans-serif;
+background-color: #fcfcfc;
+transition: border-color var(--transicao), box-shadow var(--transicao);
+}
+form input.invalid, form select.invalid {
+    border-color: var(--cor-remover) !important;
+    box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.2) !important;
+}
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+form input:focus, .filtro-input:focus, select:focus, textarea:focus {
+border-color: var(--cor-botoes);
+outline: none;
+box-shadow: 0 0 0 4px rgba(106, 176, 76, 0.2);
+}
+.datalist-container {
+position: relative;
+}
+.datalist-results {
+position: absolute;
+top: 100%;
+left: 0;
+right: 0;
+z-index: 10;
+background: var(--cor-fundo-card);
+border: 1px solid #ddd;
+border-radius: 0 0 10px 10px;
+max-height: 200px;
+overflow-y: auto;
+box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.datalist-results-item {
+padding: 10px 15px;
+cursor: pointer;
+transition: background-color 0.2s;
+}
+.datalist-results-item:hover {
+background-color: #f0f0f0;
+}
+.form-actions {
+grid-column: 1 / -1;
+display: flex;
+justify-content: flex-end;
+margin-top: 15px;
+gap: 15px;
+}
+.btn-adicionar-peca-rapido {
+background-color: var(--cor-secundaria);
+color: white;
+padding: 10px 15px;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+margin-top: 10px;
+}
+.btn-row {
+display: flex;
+gap: 15px;
+align-items: center;
+}
+.btn {
+padding: 14px 28px;
+border: none;
+border-radius: 12px;
+font-size: 1rem;
+font-weight: 600;
+cursor: pointer;
+transition: var(--transicao);
+color: white;
+text-transform: uppercase;
+letter-spacing: 0.8px;
+text-decoration: none;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1), inset 0 -2px 0 rgba(0,0,0,0.15);
+}
+.btn:active {
+transform: translateY(1px);
+box-shadow: 0 2px 6px rgba(0,0,0,0.1), inset 0 -1px 0 rgba(0,0,0,0.15);
+}
+.btn-principal {
+background: linear-gradient(145deg, var(--cor-botoes), #5a9c39);
+}
+.btn-principal:hover {
+background: linear-gradient(145deg, #77c254, #63ac40);
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(0,0,0,0.15), inset 0 -2px 0 rgba(0,0,0,0.1);
+}
+.btn-vendas {
+background: linear-gradient(145deg, var(--cor-vendas), #e68900);
+}
+.btn-vendas:hover {
+background: linear-gradient(145deg, #ffab33, #f79313);
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(0,0,0,0.15), inset 0 -2px 0 rgba(0,0,0,0.1);
+}
+.btn-relatorios {
+background: linear-gradient(145deg, var(--cor-principal), #2e7d32);
+}
+.btn-ver-mais {
+background: transparent;
+color: var(--cor-secundaria);
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.8px;
+padding: 10px 22px;
+border-radius: 12px;
+border: 2px solid var(--cor-secundaria);
+cursor: pointer;
+transition: var(--transicao);
+display: block;
+width: fit-content;
+margin: 20px auto 0;
+}
+.btn-ver-mais:hover {
+background: var(--cor-secundaria);
+color: white;
+transform: translateY(-2px);
+box-shadow: 0 4px 10px rgba(76, 175, 80, 0.3);
+}
+.action-buttons button {
+border: none;
+background: none;
+cursor: pointer;
+font-size: 1.2rem;
+padding: 10px;
+border-radius: 50%;
+transition: var(--transicao);
+width: 40px;
+height: 40px;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.action-buttons button:hover {
+transform: scale(1.1);
+background-color: rgba(0,0,0,0.05);
+}
+.action-buttons button.editar { color: var(--cor-editar); }
+.action-buttons button.remover { color: var(--cor-remover); }
+.action-buttons button.imprimir { color: var(--cor-secundaria); }
+.filtro-botoes {
+margin-top: 10px;
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+}
+.filtro-botoes button {
+padding: 8px 18px;
+border: 2px solid #ddd;
+background-color: transparent;
+color: #555;
+font-weight: 600;
+border-radius: 20px;
+cursor: pointer;
+transition: var(--transicao);
+}
+.filtro-botoes button:hover {
+background-color: #f0f0f0;
+border-color: #ccc;
+}
+.filtro-botoes button.active {
+background: var(--cor-principal);
+color: white;
+border-color: var(--cor-principal);
+}
+.table-responsive {
+overflow-x: auto;
+width: 100%;
+}
+table {
+border-collapse: separate;
+border-spacing: 0 20px;
+width: 100%;
+min-width: 800px;
+font-size: 0.95rem;
+text-align: center;
+margin-top: 20px;
+}
+th, td {
+padding: 20px;
+border-bottom: 1px solid #eee;
+vertical-align: middle;
+}
+th {
+background: var(--cor-principal);
+color: #fff;
+text-transform: uppercase;
+letter-spacing: 1px;
+font-weight: 600;
+}
+th:first-child { border-top-left-radius: 8px; }
+th:last-child { border-top-right-radius: 8px; }
+tbody tr {
+background-color: #fff;
+box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+transition: var(--transicao);
+border-radius: 8px;
+overflow: hidden;
+}
+tbody tr:hover {
+transform: scale(1.01);
+box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+footer {
+text-align: center;
+padding: 25px;
+background: var(--cor-fundo-card);
+margin-top: 40px;
+border-top: 1px solid #eee;
+font-weight: 600;
+color: var(--cor-secundaria);
+font-size: 1rem;
+}
+.modal {
+display: none;
+position: fixed;
+z-index: 1000;
+left: 0; top: 0;
+width: 100%; height: 100%;
+background: rgba(0,0,0,0.6);
+backdrop-filter: blur(5px);
+-webkit-backdrop-filter: blur(5px);
+justify-content: center;
+align-items: center;
+animation: fadeIn 0.3s forwards;
+}
+.modal-content {
+background: var(--cor-fundo-card);
+padding: 35px;
+border-radius: var(--borda-card);
+width: 90%;
+max-width: 600px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+position: relative;
+animation: slideIn 0.4s ease-out forwards;
+max-height: 90vh;
+overflow-y: auto;
+}
+.modal-content h3 {
+margin-bottom: 25px;
+color: var(--cor-principal);
+font-size: 1.5rem;
+}
+.modal-content .form-group {
+margin-bottom: 20px;
+}
+.close {
+position: absolute; top: 15px; right: 20px;
+font-size: 2rem; cursor: pointer; color: #aaa;
+transition: var(--transicao);
+}
+.close:hover { color: #555; transform: rotate(90deg); }
+.modal-content input, .modal-content select {
+width: 100%;
+padding: 15px;
+font-size: 1rem;
+border-radius: 10px;
+border: 1px solid #ddd;
+}
+.modal-content button {
+width: 100%;
+margin-top: 10px;
+}
+#carrinhoVendas-lista {
+margin-top: 20px;
+border-top: 1px solid #eee;
+padding-top: 20px;
+font-size: 0.9rem;
+}
+#carrinhoVendas-lista h4 {
+color: var(--cor-principal);
+margin-bottom: 15px;
+font-weight: 600;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+#carrinhoVendas-lista h4 i {
+font-size: 1.2rem;
+color: var(--cor-vendas);
+}
+#carrinhoVendas-lista table {
+width: 100%;
+min-width: unset;
+text-align: left;
+border-spacing: 0;
+}
+#carrinhoVendas-lista th, #carrinhoVendas-lista td {
+padding: 10px 0;
+border-bottom: 1px dashed #ddd;
+}
+#carrinhoVendas-lista th {
+font-size: 0.8rem;
+color: #888;
+font-weight: 500;
+border-bottom: 1px solid #ccc;
+}
+#carrinhoVendas-lista .remover-item {
+color: var(--cor-remover);
+font-size: 1rem;
+cursor: pointer;
+opacity: 0.7;
+transition: opacity 0.2s;
+}
+#carrinhoVendas-lista .remover-item:hover {
+opacity: 1;
+}
+#carrinhoVendas-total {
+text-align: right;
+margin-top: 15px;
+font-size: 1.2rem;
+font-weight: 700;
+color: var(--cor-principal);
+}
+@keyframes fadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+@keyframes slideIn {
+from { transform: translateY(-50px); opacity: 0; }
+to { transform: translateY(0); opacity: 1; }
+}
+#menu-principal {
+position: relative;
+}
+#menu-principal i {
+font-size: 2rem;
+color: white;
+cursor: pointer;
+padding: 10px;
+border-radius: 50%;
+transition: var(--transicao);
+background: rgba(255, 255, 255, 0.1);
+}
+#menu-principal i:hover {
+transform: scale(1.1) rotate(90deg);
+background: rgba(255, 255, 255, 0.2);
+}
+#sidebar-menu {
+position: fixed;
+top: 0;
+left: -300px;
+width: 250px;
+height: 100%;
+background: linear-gradient(180deg, var(--cor-principal), #2e7d32);
+padding: 60px 20px 20px;
+box-shadow: 5px 0 15px rgba(0,0,0,0.2);
+transition: left 0.4s ease-in-out;
+z-index: 1001;
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+#sidebar-menu.show-sidebar {
+left: 0;
+}
+#sidebar-menu a {
+padding: 15px 20px;
+border-radius: 10px;
+color: white;
+text-decoration: none;
+font-size: 1.1rem;
+font-weight: 600;
+transition: var(--transicao);
+display: flex;
+align-items: center;
+gap: 15px;
+position: relative;
+border-left: 4px solid transparent;
+}
+#sidebar-menu a:hover {
+background-color: rgba(255, 255, 255, 0.1);
+transform: translateX(5px);
+}
+#sidebar-menu a.active {
+background-color: rgba(255, 255, 255, 0.2);
+border-left: 4px solid #a3d800;
+}
+#parcelas-detalhes {
+margin-top: 20px;
+border-top: 1px solid #eee;
+padding-top: 15px;
+}
+.parcela-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 8px 0;
+font-size: 0.95rem;
+}
+.parcela-item label {
+font-weight: 500;
+}
+.parcela-item input[type="date"] {
+padding: 5px;
+border-radius: 5px;
+border: 1px solid #ccc;
+}
+/* === ESTILOS PARA A TELA DE NOTAS FISCAIS === */
+#tabelaNotasFiscais {
+    text-align: left;
+}
+#tabelaNotasFiscais th, #tabelaNotasFiscais td {
+    text-align: left;
+    vertical-align: middle;
+}
+#tabela-nfe-produtos {
+    border-spacing: 0;
+    text-align: left;
+}
+#tabela-nfe-produtos th {
+    padding: 18px 10px;
+    text-align: left;
+}
+#tabela-nfe-produtos td {
+    padding: 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+#tabela-nfe-produtos tbody tr:last-child td {
+    border-bottom: none;
+}
+#tabela-nfe-produtos input {
+    padding: 15px;
+}
+#tabela-nfe-produtos .form-group {
+    margin-bottom: 0;
+}
+
+#tabela-nfe-produtos th:nth-child(1) { width: 30%; } /* Descrição */
+#tabela-nfe-produtos th:nth-child(2) { width: 12%; } /* NCM */
+#tabela-nfe-produtos th:nth-child(3) { width: 10%; } /* CSOSN */
+#tabela-nfe-produtos th:nth-child(4) { width: 10%; } /* CFOP */
+#tabela-nfe-produtos th:nth-child(5) { width: 6%; }  /* UN */
+#tabela-nfe-produtos th:nth-child(6) { width: 8%; }  /* Qtd */
+#tabela-nfe-produtos th:nth-child(7) { width: 10%; } /* Vlr Unit */
+#tabela-nfe-produtos th:nth-child(8) { width: 10%; } /* Subtotal */
+#tabela-nfe-produtos th:nth-child(9) { width: 4%; text-align: right; }  /* Ações */
+
+
+#notas-fiscais-view .table-responsive, #clientes-view .table-responsive, #pecas-view .table-responsive, #filtros-view .table-responsive {
+    min-height: 400px;
+}
+#tabelaNotasFiscais .actions-cell {
+    text-align: right;
+    position: relative;
+}
+.status-tag {
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+}
+.status-aprovada { background-color: #4CAF50; }
+.status-corrigida { background-color: #FF9800; }
+.status-cancelada { background-color: #E53935; }
+.status-nao-enviado { background-color: #757575; }
+.status-visualizado { background-color: #1E88E5; }
+
+.actions-dropdown {
+    position: relative;
+    display: inline-block;
+}
+.actions-dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 45px;
+    background-color: white;
+    min-width: 220px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    z-index: 10;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #eee;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.actions-dropdown-menu.show-menu {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+.actions-dropdown-menu a {
+    color: #333;
+    padding: 15px 20px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.95rem;
+    text-align: left;
+}
+.actions-dropdown-menu a:hover {
+    background-color: #f5f5f5;
+    color: var(--cor-principal);
+}
+.actions-dropdown-menu a.remover-link {
+    color: var(--cor-remover);
+}
+.actions-dropdown-menu a.remover-link:hover {
+    background-color: rgba(229, 57, 53, 0.1);
+}
+.actions-dropdown-menu i {
+    width: 18px;
+    text-align: center;
+    color: #888;
+}
+.actions-dropdown-menu a:hover i {
+    color: inherit;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <div id="menu-principal">
+            <i class="fa-solid fa-bars" onclick="toggleSidebar()"></i>
+        </div>
+    </div>
+    <div class="header-center">
+        <h1>GRUPO THEZE</h1>
+        <div class="logo-group">
+            <img src="https://i.imgur.com/IZ5McOp.png" alt="Logo Theze Soluções Agrícolas">
+            <img src="https://i.imgur.com/3udGOtr.png" alt="Logo Theze Tratores">
+        </div>
+    </div>
+    <div class="header-right">
+    </div>
+</header>
+
+<div id="sidebar-menu">
+    <a href="#" class="active" onclick="switchView('pecas-view'); toggleSidebar();"><i class="fa-solid fa-gear"></i> Peças</a>
+    <a href="#" onclick="switchView('filtros-view'); toggleSidebar();"><i class="fa-solid fa-filter"></i> Filtros</a>
+    <a href="#" onclick="switchView('clientes-view'); toggleSidebar();"><i class="fa-solid fa-users"></i> Clientes</a>
+    <a href="#" onclick="switchView('notas-fiscais-view'); toggleSidebar();"><i class="fa-solid fa-file-invoice-dollar"></i> Notas Fiscais</a>
+</div>
+
+<div class="container">
+    <div id="pecas-view">
+        <section class="card">
+            <div class="btn-row">
+            <h2 style="flex-grow: 1;">Adicionar Item</h2>
+            <button id="abrirModalVendas" class="btn btn-vendas">
+            <i class="fas fa-shopping-cart"></i> Vendas
+            </button>
+            </div>
+            <form id="formPeca">
+            <div class="form-grid">
+            <div class="form-group">
+            <label for="codigo">Código</label>
+            <input id="codigo" placeholder="Ex: FRD-001">
+            </div>
+            <div class="form-group">
+            <label for="nome">Nome</label>
+            <input id="nome" placeholder="Ex: Filtro de ar">
+            </div>
+            <div class="form-group">
+            <label for="categoria">Categoria</label>
+            <input id="categoria" placeholder="Ex: Colhedora">
+            </div>
+            <div class="form-group">
+            <label for="quantidade">Quantidade</label>
+            <input id="quantidade" type="number" placeholder="Ex: 10" min="0">
+            </div>
+            <div class="form-group">
+            <label for="preco">Preço (R$)</label>
+            <input id="preco" type="number" step="0.01" placeholder="Ex: 150.00">
+            </div>
+            <div class="form-group">
+            <label for="data">Data de Entrada</label>
+            <input id="data" type="date">
+            </div>
+            </div>
+            <div class="form-actions">
+            <button type="submit" class="btn btn-principal">Adicionar Item</button>
+            </div>
+            </form>
+        </section>
+        <section class="card">
+            <h2>Inventário</h2>
+            <div class="filtro-container">
+            <label for="filtroInventario">Pesquisar:</label>
+            <input type="text" id="filtroInventario" class="filtro-input" placeholder="Código, nome ou categoria...">
+            <div class="filtro-botoes">
+            <button onclick="filtrarInventarioPorCategoria('')" class="active">Todos</button>
+            <button onclick="filtrarInventarioPorCategoria('colhedora')">Colhedora</button>
+            <button onclick="filtrarInventarioPorCategoria('trator')">Trator</button>
+            </div>
+            </div>
+            <div class="table-responsive">
+            <table id="tabela">
+            <thead>
+            <tr>
+            <th>Código</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Quantidade</th>
+            <th>Preço Unitário</th>
+            <th>Total</th>
+            <th>Data de Entrada</th>
+            <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+            </div>
+            <button id="btn-ver-mais-pecas" class="btn-ver-mais" style="display: none;">Ver mais</button>
+        </section>
+        <section class="card">
+            <h2>Registros de Venda</h2>
+            <div class="filtro-container">
+            <label for="filtroVendas">Pesquisar:</label>
+            <input type="text" id="filtroVendas" class="filtro-input" placeholder="Nome, código, comprador...">
+            </div>
+            <div class="table-responsive">
+            <table id="tabelaVendas">
+            <thead>
+            <tr>
+            <th>Comprador</th>
+            <th>Itens da Venda</th>
+            <th>Vendedor</th>
+            <th>Valor Total</th>
+            <th>Data da Venda</th>
+            <th>Forma de Pagamento</th>
+            <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+            </div>
+            <button id="btn-ver-mais-vendas" class="btn-ver-mais" style="display: none;">Ver mais</button>
+            <button id="abrirModalRelatorio" class="btn btn-principal btn-relatorios">
+            <i class="fa-solid fa-file-excel"></i> Gerar Relatórios
+            </button>
+        </section>
+    </div>
+    <div id="filtros-view" style="display: none;">
+        <section class="card">
+            <div class="btn-row">
+            <h2 style="flex-grow: 1;">Adicionar Item (Filtros)</h2>
+            <button id="abrirModalSaidasFiltros" class="btn btn-vendas">
+            <i class="fas fa-sign-out-alt"></i> Saídas
+            </button>
+            <button id="abrirModalPedidosFiltros" class="btn" style="background: #1e88e5;">
+            <i class="fa-solid fa-list-check"></i> Pedidos
+            </button>
+            </div>
+            <form id="formFiltro">
+            <div class="form-grid">
+            <div class="form-group">
+            <label for="codigoFiltro">Código</label>
+            <input id="codigoFiltro" placeholder="Ex: FL-TR01">
+            </div>
+            <div class="form-group">
+            <label for="categoriaFiltro">Categoria</label>
+            <input id="categoriaFiltro" placeholder="Ex: Trator">
+            </div>
+            <div class="form-group">
+            <label for="quantidadeFiltro">Quantidade</label>
+            <input id="quantidadeFiltro" type="number" placeholder="Ex: 25" min="0">
+            </div>
+            <div class="form-group">
+            <label for="dataFiltro">Data de Entrada</label>
+            <input id="dataFiltro" type="date">
+            </div>
+            </div>
+            <div class="form-actions">
+            <button type="submit" class="btn btn-principal">Adicionar Item</button>
+            </div>
+            </form>
+        </section>
+        <section class="card">
+            <h2 style="margin-top: 30px;">Inventário de Filtros</h2>
+            <div class="filtro-container">
+            <label for="filtroInventarioFiltros">Pesquisar:</label>
+            <input type="text" id="filtroInventarioFiltros" class="filtro-input" placeholder="Código ou categoria...">
+            <div class="filtro-botoes" id="filtro-botoes-filtros">
+            <button onclick="filtrarInventarioFiltrosPorCategoria('')" class="active">Todos</button>
+            <button onclick="filtrarInventarioFiltrosPorCategoria('trator')">Trator</button>
+            <button onclick="filtrarInventarioFiltrosPorCategoria('caminhao 3344')">Caminhão 3344</button>
+            <button onclick="filtrarInventarioFiltrosPorCategoria('caminhao 26220')">Caminhão 26220</button>
+            <button onclick="filtrarInventarioFiltrosPorCategoria('caminhao 8120')">Caminhão 8120</button>
+            <button onclick="filtrarInventarioFiltrosPorCategoria('caminhao 790')">Caminhão 790</button>
+            <button onclick="filtrarInventarioFiltrosPorCategoria('colhedora')">Colhedora</button>
+            </div>
+            </div>
+            <div class="table-responsive">
+            <table id="tabelaFiltros">
+            <thead>
+            <tr>
+            <th>Código</th>
+            <th>Categoria</th>
+            <th>Quantidade</th>
+            <th>Data de Entrada</th>
+            <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+            </div>
+            <button id="btn-ver-mais-filtros" class="btn-ver-mais" style="display: none;">Ver mais</button>
+            <button id="gerarRelatorioInventarioFiltrosBtn" class="btn btn-principal btn-relatorios">
+            <i class="fa-solid fa-file-excel"></i> Gerar Relatório de Inventário
+            </button>
+        </section>
+        <section class="card">
+            <h2 style="margin-top: 30px;">Registro de Saídas</h2>
+            <div class="filtro-container">
+            <label for="filtroSaidas">Pesquisar:</label>
+            <input type="text" id="filtroSaidas" class="filtro-input" placeholder="Código ou funcionário...">
+            </div>
+            <div class="table-responsive">
+            <table id="tabelaSaidasFiltros">
+            <thead>
+            <tr>
+            <th>Funcionário</th>
+            <th>Código</th>
+            <th>Vendedor</th>
+            <th>Quantidade</th>
+            <th>Data da Saída</th>
+            <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+            </div>
+            <button id="btn-ver-mais-saidas" class="btn-ver-mais" style="display: none;">Ver mais</button>
+            <button id="abrirModalRelatorioSaidas" class="btn btn-principal btn-relatorios">
+            <i class="fa-solid fa-file-excel"></i> Gerar Relatórios
+            </button>
+        </section>
+        <section class="card">
+            <h2 style="margin-top: 30px;">Pedidos</h2>
+            <div class="filtro-container">
+            <label for="filtroPedidos">Pesquisar:</label>
+            <input type="text" id="filtroPedidos" class="filtro-input" placeholder="Código, etc...">
+            </div>
+            <div class="table-responsive">
+            <table id="tabelaPedidosFiltros">
+            <thead>
+            <tr>
+            <th>Código</th>
+            <th>Quantidade</th>
+            <th>Data do Pedido</th>
+            <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+            </div>
+            <button id="btn-ver-mais-pedidos" class="btn-ver-mais" style="display: none;">Ver mais</button>
+            <button id="abrirModalRelatorioPedidos" class="btn btn-principal btn-relatorios">
+            <i class="fa-solid fa-file-excel"></i> Gerar Relatórios
+            </button>
+        </section>
+    </div>
+    <div id="clientes-view" style="display: none;">
+        <section class="card">
+        <h2>Adicionar Novo Cliente</h2>
+        <form id="formCliente">
+            <div class="form-grid">
+                <div class="form-group" style="grid-column: 1 / span 2;">
+                    <label for="nomeCliente" class="required">Nome Completo / Razão Social</label>
+                    <input type="text" id="nomeCliente" placeholder="Nome do cliente" required>
+                </div>
+                <div class="form-group">
+                    <label for="documentoCliente">CPF/CNPJ</label>
+                    <input type="text" id="documentoCliente" placeholder="Apenas números">
+                </div>
+                <div class="form-group">
+                    <label for="cliente-tipo-contribuinte">Tipo de Contribuinte</label>
+                    <select id="cliente-tipo-contribuinte">
+                        <option value="contribuinte">Contribuinte ICMS</option>
+                        <option value="isento">Isento</option>
+                    </select>
+                </div>
+                 <div class="form-group">
+                    <label for="cliente-ie">Inscrição Estadual</label>
+                    <input type="text" id="cliente-ie" placeholder="Apenas números ou 'ISENTO'">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="telefoneCliente">Telefone</label>
+                    <input type="tel" id="telefoneCliente" placeholder="(00) 00000-0000">
+                </div>
+                <div class="form-group">
+                    <label for="emailCliente">E-mail</label>
+                    <input type="email" id="emailCliente" placeholder="email@exemplo.com">
+                </div>
+                <div class="form-group">
+                    <label for="cepCliente">CEP</label>
+                    <input type="text" id="cepCliente" placeholder="00000-000">
+                </div>
+                 <div class="form-group">
+                    <label for="logradouroCliente">Logradouro</label>
+                    <input type="text" id="logradouroCliente" placeholder="Rua, Avenida, etc.">
+                </div>
+                <div class="form-group" style="max-width: 150px;">
+                    <label for="numeroCliente">Número</label>
+                    <input type="text" id="numeroCliente" placeholder="Nº">
+                </div>
+            </div>
+             <div class="form-grid">
+                <div class="form-group">
+                    <label for="bairroCliente">Bairro</label>
+                    <input type="text" id="bairroCliente" placeholder="Bairro">
+                </div>
+                <div class="form-group">
+                    <label for="cidadeCliente">Cidade</label>
+                    <input type="text" id="cidadeCliente" placeholder="Cidade">
+                </div>
+                <div class="form-group" style="max-width: 150px;">
+                    <label for="estadoCliente">Estado (UF)</label>
+                    <input type="text" id="estadoCliente" placeholder="UF" maxlength="2">
+                </div>
+            </div>
+            <div class="form-actions">
+            <button type="submit" class="btn btn-principal">Adicionar Cliente</button>
+            </div>
+        </form>
+        </section>
+        <section class="card">
+            <h2>Lista de Clientes</h2>
+            <div class="filtro-container">
+            <label for="filtroClientes">Pesquisar:</label>
+            <input type="text" id="filtroClientes" class="filtro-input" placeholder="Nome, documento, etc...">
+            </div>
+            <div class="table-responsive">
+            <table id="tabelaClientes">
+            <thead>
+            <tr>
+            <th>Nome</th>
+            <th>CPF/CNPJ</th>
+            <th>Telefone</th>
+            <th>E-mail</th>
+            <th>Ações</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+            </table>
+            </div>
+            <button id="btn-ver-mais-clientes" class="btn-ver-mais" style="display: none;">Ver mais</button>
+        </section>
+    </div>
+
+    <div id="notas-fiscais-view" style="display: none;">
+        <section class="card">
+            <div class="btn-row">
+                <h2 style="flex-grow: 1;">Notas Fiscais (NF-e)</h2>
+                <button id="btn-nova-nfe" class="btn btn-principal"><i class="fas fa-plus"></i> Nova NF-e</button>
+                <button class="btn" style="background: #546E7A;"><i class="fas fa-file-export"></i> Exportar</button>
+            </div>
+
+            <div class="table-responsive">
+                <table id="tabelaNotasFiscais">
+                    <thead>
+                        <tr>
+                            <th>Nº</th>
+                            <th>Data</th>
+                            <th>Destinatário</th>
+                            <th>Valor</th>
+                            <th>Situação</th>
+                            <th>E-mail</th>
+                            <th class="actions-cell">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div id="nova-nfe-view" style="display: none;">
+        <form id="form-nfe" novalidate>
+            <section class="card">
+                 <div class="btn-row">
+                    <h2 style="flex-grow: 1;">Emissão de Nova NF-e</h2>
+                    <button type="button" class="btn" style="background-color: #757575;" onclick="switchView('notas-fiscais-view')"><i class="fas fa-arrow-left"></i> Voltar</button>
+                </div>
+
+                <h3 class="form-section-title">Dados Gerais</h3>
+                <div class="form-grid" style="grid-template-columns: 0.5fr 0.5fr 1fr 1fr 1fr;">
+                    <div class="form-group">
+                        <label for="nfe-numero" class="required">Número</label>
+                        <input id="nfe-numero" type="number" readonly required>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-serie" class="required">Série</label>
+                        <input id="nfe-serie" value="1" readonly required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nfe-natureza" class="required">Natureza da Operação</label>
+                        <input id="nfe-natureza" value="Venda de mercadoria" required>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-tipo" class="required">Tipo</label>
+                        <select id="nfe-tipo" required><option selected>Saída</option><option>Entrada</option></select>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-consumidor-final" class="required">Consumidor final</label>
+                        <select id="nfe-consumidor-final" required><option selected>Sim</option><option>Não</option></select>
+                    </div>
+                </div>
+                 <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr 1fr;">
+                     <div class="form-group">
+                        <label for="nfe-data-emissao" class="required">Data de Emissão</label>
+                        <input id="nfe-data-emissao" type="datetime-local" required>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-data-saida">Data Saída/Entrada</label>
+                        <input id="nfe-data-saida" type="datetime-local">
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-finalidade" class="required">Finalidade</label>
+                        <select id="nfe-finalidade" required>
+                            <option value="1" selected>NF-e normal</option>
+                            <option value="2">NF-e complementar</option>
+                            <option value="3">NF-e de ajuste</option>
+                            <option value="4">Devolução</option>
+                        </select>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-forma-emissao" class="required">Forma de Emissão</label>
+                        <select id="nfe-forma-emissao" required><option selected>Emissão Normal</option></select>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-destino" class="required">Destino da Operação</label>
+                        <select id="nfe-destino" required><option selected>Operação Interna</option><option>Operação Interestadual</option></select>
+                    </div>
+                </div>
+
+                <h3 class="form-section-title">Dados do Destinatário</h3>
+                 <div class="form-grid">
+                    <div class="form-group datalist-container" style="grid-column: 1 / span 2;">
+                        <label for="nfe-destinatario" class="required">Cliente/Fornecedor</label>
+                        <input id="nfe-destinatario" placeholder="Digite o nome do cliente para buscar" required>
+                        <div id="nfe-destinatario-results" class="datalist-results"></div>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-tipo-contribuinte">Tipo de Contribuinte</label>
+                        <select id="nfe-tipo-contribuinte" disabled>
+                            <option value="contribuinte">Contribuinte ICMS</option>
+                            <option value="isento">Isento</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nfe-doc">CPF/CNPJ</label>
+                        <input id="nfe-doc" readonly>
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-ie">Inscr. Estadual</label>
+                        <input id="nfe-ie" readonly>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Logradouro</label>
+                        <input id="nfe-logradouro" readonly>
+                    </div>
+                    <div class="form-group" style="max-width: 150px;">
+                        <label>Número</label>
+                        <input id="nfe-numero-end" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Bairro</label>
+                        <input id="nfe-bairro" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Cidade/UF</label>
+                        <input id="nfe-cidade-uf" readonly>
+                    </div>
+                     <div class="form-group">
+                        <label>País</label>
+                        <input id="nfe-pais" value="Brasil" readonly>
+                    </div>
+                </div>
+
+                <h3 class="form-section-title">Produtos / Serviços</h3>
+                <div class="table-responsive" style="min-height: 200px;">
+                    <table id="tabela-nfe-produtos">
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>NCM</th>
+                                <th>CSOSN</th>
+                                <th>CFOP</th>
+                                <th>Un.</th>
+                                <th>Qtd.</th>
+                                <th>Vlr. Unit.</th>
+                                <th>Subtotal</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-actions" style="justify-content: flex-start; margin-top: 20px;">
+                     <button type="button" class="btn" style="padding: 10px 15px; background: var(--cor-editar);" onclick="adicionarProdutoNFe()"><i class="fas fa-plus"></i> Adicionar Produto</button>
+                </div>
+
+                <h3 class="form-section-title">Transportador / Volumes Transportados</h3>
+                <div class="form-grid" style="grid-template-columns: 1.5fr 1fr 1fr 1fr">
+                    <div class="form-group">
+                        <label for="nfe-transportador-nome">Nome / Razão Social</label>
+                        <input id="nfe-transportador-nome">
+                    </div>
+                    <div class="form-group">
+                        <label for="nfe-modalidade-frete">Modalidade do Frete</label>
+                        <select id="nfe-modalidade-frete">
+                            <option value="9" selected>9 - Sem Frete</option>
+                            <option value="0">0 - Emitente (CIF)</option>
+                            <option value="1">1 - Destinatário (FOB)</option>
+                            <option value="2">2 - Terceiros</option>
+                            <option value="3">3 - Próprio (Remetente)</option>
+                            <option value="4">4 - Próprio (Destinatário)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nfe-transportador-antt">Código ANTT</label>
+                        <input id="nfe-transportador-antt">
+                    </div>
+                    <div class="form-group">
+                        <label for="nfe-transportador-placa">Placa do Veículo</label>
+                        <input id="nfe-transportador-placa">
+                    </div>
+                </div>
+                 <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nfe-transportador-doc">CNPJ/CPF</label>
+                        <input id="nfe-transportador-doc">
+                    </div>
+                     <div class="form-group">
+                        <label for="nfe-transportador-ie">Inscrição Estadual</label>
+                        <input id="nfe-transportador-ie">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="nfe-transportador-end">Endereço Completo</label>
+                        <input id="nfe-transportador-end">
+                    </div>
+                 </div>
+
+
+                <h3 class="form-section-title">Dados Adicionais</h3>
+                <div class="form-grid">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="nfe-info-complementar">Informações Complementares</label>
+                        <textarea id="nfe-info-complementar" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top: 40px;">
+                    <button type="button" onclick="switchView('notas-fiscais-view')" class="btn" style="background-color: var(--cor-remover);">Cancelar</button>
+                    <button type="submit" class="btn btn-principal"><i class="fas fa-save"></i> Gerar NF-e</button>
+                </div>
+            </section>
+        </form>
+    </div>
+
+</div>
+
+<footer>
+&copy; 2024 GRUPO THEZE - Todos os direitos reservados.
+</footer>
+
+<div id="modalVendas" class="modal"> <div class="modal-content"> <span class="close" onclick="fecharModalVendas()">&times;</span> <h3>Realizar Venda</h3> <div class="form-grid"> <div class="form-group"> <label for="vendaComprador">Comprador</label> <input type="text" id="vendaComprador" placeholder="Nome do comprador" required> <div id="vendaCompradorResults" class="datalist-results"></div> </div> <div class="form-group"> <label for="vendaVendedor">Vendedor</label> <input type="text" id="vendaVendedor" placeholder="Nome do vendedor"> </div> </div> <div class="form-grid"> <div class="form-group"> <label for="vendaFormaPagamento">Forma de Pagamento</label> <select id="vendaFormaPagamento" required> <option value="">Selecione...</option> <option value="À Vista">À Vista</option> <option value="Cartão de Crédito">Cartão de Crédito</option> <option value="Boleto">Boleto</option> <option value="A Prazo">A Prazo</option> </select> </div> <div class="form-group" id="parcelas-group" style="display: none;"> <label for="vendaParcelas">Número de Parcelas</label> <input type="number" id="vendaParcelas" placeholder="Ex: 3" min="1"> </div> </div> <button id="btnGerarParcelas" class="btn btn-principal" style="display: none; width: auto; margin-bottom: 15px;">Gerar Parcelas</button> <div id="parcelas-detalhes"></div> <div id="carrinhoVendas"> <h4><i class="fas fa-shopping-cart"></i> Carrinho de Vendas</h4> <div class="form-grid"> <div class="form-group datalist-container"> <label for="vendaItemNome">Item</label> <input type="text" id="vendaItemNome" placeholder="Nome do item" required> <div id="vendaItemNomeResults" class="datalist-results"></div> <button type="button" class="btn-adicionar-peca-rapido" id="btnAdicionarPeca" style="display:none;" onclick="abrirModalAdicionarPecaRapido()">Adicionar Peça</button> </div> <div class="form-group"> <label for="vendaItemQuantidade">Quantidade</label> <input type="number" id="vendaItemQuantidade" placeholder="Quantidade" min="1" required> </div> <div class="form-group"> <label for="vendaItemPreco">Preço</label> <input type="number" id="vendaItemPreco" placeholder="Preço unitário" step="0.01" required> </div> </div> <button class="btn btn-principal" type="button" onclick="adicionarItemVenda()">Adicionar Item</button> <div id="carrinhoVendas-lista"> <table id="tabelaItensVenda"> <thead> <tr> <th>Item</th> <th>Qtd.</th> <th>Valor Unit.</th> <th>Total</th> <th></th> </tr> </thead> <tbody></tbody> </table> </div> <div id="carrinhoVendas-total">Total: R$ 0,00</div> </div> <button class="btn btn-vendas" onclick="confirmarVenda()">Confirmar Venda</button> </div> </div>
+<div id="modalRelatorio" class="modal"> <div class="modal-content"> <span class="close" onclick="fecharModalRelatorio()">&times;</span> <h3>Gerar Relatórios</h3> <div class="form-group"> <label for="dataInicioRelatorio">Data de Início</label> <input type="date" id="dataInicioRelatorio"> </div> <div class="form-group"> <label for="dataFimRelatorio">Data de Fim</label> <input type="date" id="dataFimRelatorio"> </div> <div class="form-actions" style="justify-content: center;"> <button class="btn btn-principal" onclick="gerarRelatorioVendas()">Gerar Relatório de Vendas</button> <button class="btn btn-principal" onclick="gerarRelatorioSaidas()">Gerar Relatório de Saídas</button> <button class="btn btn-principal" onclick="gerarRelatorioPedidos()">Gerar Relatório de Pedidos</button> </div> </div> </div>
+<div id="modalSaidasFiltros" class="modal"> <div class="modal-content"> <span class="close" onclick="fecharModalSaidasFiltros()">&times;</span> <h3>Registrar Saída de Filtro</h3> <form id="formSaidaFiltro"> <div class="form-grid"> <div class="form-group"> <label for="saidaFuncionario">Funcionário</label> <input id="saidaFuncionario" placeholder="Nome do funcionário" required> </div> <div class="form-group"> <label for="saidaVendedor">Vendedor</label> <input id="saidaVendedor" placeholder="Nome do vendedor" required> </div> <div class="form-group datalist-container"> <label for="saidaCodigo">Código do Filtro</label> <input id="saidaCodigo" placeholder="Código do item" required> <div id="saidaCodigoResults" class="datalist-results"></div> </div> <div class="form-group"> <label for="saidaQuantidade">Quantidade</label> <input id="saidaQuantidade" type="number" placeholder="Quantidade" min="1" required> </div> </div> <div class="form-actions"> <button type="submit" class="btn btn-principal">Registrar Saída</button> </div> </form> </div> </div>
+<div id="modalPedidosFiltros" class="modal"> <div class="modal-content"> <span class="close" onclick="fecharModalPedidosFiltros()">&times;</span> <h3>Registrar Pedido de Filtro</h3> <form id="formPedidoFiltro"> <div class="form-grid"> <div class="form-group datalist-container"> <label for="pedidoCodigo">Código do Filtro</label> <input id="pedidoCodigo" placeholder="Código do item" required> <div id="pedidoCodigoResults" class="datalist-results"></div> </div> <div class="form-group"> <label for="pedidoQuantidade">Quantidade</label> <input id="pedidoQuantidade" type="number" placeholder="Quantidade" min="1" required> </div> </div> <div class="form-actions"> <button type="submit" class="btn btn-principal">Registrar Pedido</button> </div> </form> </div> </div>
+<div id="modalEditarPeca" class="modal"> <div class="modal-content"> <span class="close" onclick="fecharModalEditarPeca()">&times;</span> <h3>Editar Item</h3> <form id="formEditarPeca"> <input type="hidden" id="editarPecaId"> <div class="form-grid"> <div class="form-group"> <label for="editarCodigo">Código</label> <input id="editarCodigo" placeholder="Código"> </div> <div class="form-group"> <label for="editarNome">Nome</label> <input id="editarNome" placeholder="Nome"> </div> <div class="form-group"> <label for="editarCategoria">Categoria</label> <input id="editarCategoria" placeholder="Categoria"> </div> <div class="form-group"> <label for="editarQuantidade">Quantidade</label> <input id="editarQuantidade" type="number" placeholder="Quantidade" min="0"> </div> <div class="form-group"> <label for="editarPreco">Preço (R$)</label> <input id="editarPreco" type="number" step="0.01" placeholder="Preço"> </div> </div> <div class="form-actions"> <button type="submit" class="btn btn-principal">Salvar Alterações</button> </div> </form> </div> </div>
+<div id="modalAdicionarPecaRapido" class="modal"> <div class="modal-content"> <span class="close" onclick="fecharModalAdicionarPecaRapido()">&times;</span> <h3>Adicionar Nova Peça</h3> <form id="formAdicionarPecaRapido"> <div class="form-group"> <label for="rapidoCodigo">Código</label> <input id="rapidoCodigo" placeholder="Código" required> </div> <div class="form-group"> <label for="rapidoNome">Nome</label> <input id="rapidoNome" placeholder="Nome" required> </div> <div class="form-group"> <label for="rapidoCategoria">Categoria</label> <input id="rapidoCategoria" placeholder="Categoria"> </div> <div class="form-group"> <label for="rapidoQuantidade">Quantidade</label> <input id="rapidoQuantidade" type="number" placeholder="Quantidade" min="1" required> </div> <div class="form-group"> <label for="rapidoPreco">Preço (R$)</label> <input id="rapidoPreco" type="number" step="0.01" placeholder="Preço" required> </div> <div class="form-actions"> <button type="submit" class="btn btn-principal">Adicionar e Continuar</button> </div> </form> </div> </div>
+<div id="modalEditarCliente" class="modal"> <div class="modal-content"> <span class="close" onclick="fecharModalEditarCliente()">&times;</span> <h3>Editar Cliente</h3> <form id="formEditarCliente"> <input type="hidden" id="editarClienteId"> <div class="form-grid"> <div class="form-group"> <label for="editarNomeCliente">Nome Completo</label> <input type="text" id="editarNomeCliente" placeholder="Nome do cliente" required> </div> <div class="form-group"> <label for="editarDocumentoCliente">CPF/CNPJ</label> <input type="text" id="editarDocumentoCliente" placeholder="Ex: 123.456.789-00"> </div> <div class="form-group"> <label for="editarTelefoneCliente">Telefone</label> <input type="tel" id="editarTelefoneCliente" placeholder="Ex: (17) 99999-9999"> </div> <div class="form-group"> <label for="editarEmailCliente">E-mail</label> <input type="email" id="editarEmailCliente" placeholder="email@exemplo.com"> </div> <div class="form-group"> <label for="editarCepCliente">CEP</label> <input type="text" id="editarCepCliente" placeholder="CEP do endereço"> </div> <div class="form-group"> <label for="editarLogradouroCliente">Logradouro</label> <input type="text" id="editarLogradouroCliente" placeholder="Rua, Avenida, etc."> </div> <div class="form-group"> <label for="editarNumeroCliente">Número</label> <input type="text" id="editarNumeroCliente" placeholder="Número do endereço"> </div> <div class="form-group"> <label for="editarBairroCliente">Bairro</label> <input type="text" id="editarBairroCliente" placeholder="Bairro"> </div> <div class="form-group"> <label for="editarCidadeCliente">Cidade</label> <input type="text" id="editarCidadeCliente" placeholder="Cidade"> </div> <div class="form-group"> <label for="editarEstadoCliente">Estado</label> <input type="text" id="editarEstadoCliente" placeholder="Estado"> </div> </div> <div class="form-actions"> <button type="submit" class="btn btn-principal">Salvar Alterações</button> </div> </form> </div> </div>
+<script>
+// << BANCO DE DADOS LOCAL >>
+let estoquePecas = JSON.parse(localStorage.getItem('estoquePecas')) || [];
+let historicoVendas = JSON.parse(localStorage.getItem('historicoVendas')) || [];
+let estoqueFiltros = JSON.parse(localStorage.getItem('estoqueFiltros')) || [];
+let historicoSaidasFiltros = JSON.parse(localStorage.getItem('historicoSaidasFiltros')) || [];
+let historicoPedidosFiltros = JSON.parse(localStorage.getItem('historicoPedidosFiltros')) || [];
+let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+let notasFiscais = JSON.parse(localStorage.getItem('notasFiscais')) || [
+    { id: 1, numero: 43, serie: 1, data: '2025-09-24T11:50', destinatario: { nome: 'TIM MAREFIN PEÇAS LTDA', documento: '12.345.678/0001-99', tipoContribuinte: 'contribuinte', ie: '123.456.789.112', logradouro: 'Rua Exemplo', numero: '123', bairro: 'Centro', cidade: 'São Paulo', estado: 'SP'}, produtos: [{desc: 'FILTRO DE AR', ncm: '84213100', cfop: '5102', qtd: 2, valorUnit: 1200}], valor: 2400.00, situacao: 'Aprovada', statusEmail: 'Não enviado' },
+    { id: 2, numero: 42, serie: 1, data: '2025-09-23T10:30', destinatario: { nome: 'CREPALDI', documento: '98.765.432/0001-11', tipoContribuinte: 'isento', ie: 'ISENTO', logradouro: 'Avenida Teste', numero: '456', bairro: 'Jardins', cidade: 'Rio de Janeiro', estado: 'RJ'}, produtos: [{desc: 'FILTRO DE ÓLEO', ncm: '84212300', cfop: '5102', qtd: 10, valorUnit: 800}], valor: 8000.00, situacao: 'Corrigida', statusEmail: 'Não enviado' },
+];
+
+// DADOS DE EXEMPLO PARA AUTOCOMPLETE DE NCM E CFOP
+const listaNCM = [
+    { codigo: '87085019', descricao: 'Outras partes para eixos com diferencial' },
+    { codigo: '84213100', descricao: 'Filtros de entrada de ar para motores' },
+    { codigo: '84212300', descricao: 'Aparelhos para filtrar óleos minerais nos motores' },
+    { codigo: '40169300', descricao: 'Juntas, gaxetas e semelhantes, de borracha' },
+    { codigo: '87089990', descricao: 'Outras partes e acessórios para tratores e veículos' },
+];
+const listaCFOP = [
+    { codigo: '5102', descricao: 'Venda de mercadoria adquirida ou recebida de terceiros' },
+    { codigo: '1102', descricao: 'Compra para comercialização' },
+    { codigo: '5405', descricao: 'Venda de mercadoria (substituição tributária)' },
+    { codigo: '6102', descricao: 'Venda de mercadoria (operações interestaduais)' },
+];
+
+// VARIÁVEIS DE PAGINAÇÃO E FILTRO
+let paginaAtualPecas = 1, paginaAtualVendas = 1, paginaAtualFiltros = 1, paginaAtualSaidas = 1, paginaAtualPedidos = 1, paginaAtualClientes = 1;
+const itensPorPagina = 10;
+let filtroInventarioAtivo = '', filtroVendasAtivo = '', filtroInventarioFiltrosAtivo = '', filtroSaidasAtivo = '', filtroPedidosFiltrosAtivo = '', filtroClientesAtivo = '';
+
+
+function switchView(viewId) {
+    document.querySelectorAll('[id$="-view"]').forEach(view => {
+        view.style.display = 'none';
+    });
+    const activeView = document.getElementById(viewId);
+    if(activeView) activeView.style.display = 'block';
+
+    document.querySelectorAll('#sidebar-menu a').forEach(item => {
+        item.classList.remove('active');
+    });
+    const activeLink = document.querySelector(`[onclick*="${viewId}"]`);
+    if (activeLink) {
+        activeLink.classList.add('active');
+    }
+
+    if (viewId === 'nova-nfe-view') {
+        document.getElementById('form-nfe').reset();
+        document.getElementById('tabela-nfe-produtos').getElementsByTagName('tbody')[0].innerHTML = '';
+        document.getElementById('nfe-numero').value = Math.max(...notasFiscais.map(n => n.numero), 0) + 1;
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('nfe-data-emissao').value = now.toISOString().slice(0,16);
+    }
+}
+
+function toggleSidebar() {
+const sidebar = document.getElementById('sidebar-menu');
+sidebar.classList.toggle('show-sidebar');
+}
+
+// ==========================================================
+// FUNÇÕES - PEÇAS E VENDAS
+// ==========================================================
+
+function adicionarPeca(event) {
+    event.preventDefault();
+    const form = document.getElementById('formPeca');
+    const peca = {
+        id: Date.now(),
+        codigo: form.codigo.value.toUpperCase().trim(),
+        nome: form.nome.value.trim(),
+        categoria: form.categoria.value.toLowerCase().trim(),
+        quantidade: parseInt(form.quantidade.value),
+        preco: parseFloat(form.preco.value).toFixed(2),
+        data: form.data.value
+    };
+    estoquePecas.push(peca);
+    salvarDados();
+    atualizarTabelaPecas();
+    form.reset();
+}
+
+function atualizarTabelaPecas(filtro = '', categoria = '', append = false) {
+    const tabela = document.getElementById('tabela').getElementsByTagName('tbody')[0];
+    if (!append) {
+        tabela.innerHTML = '';
+    }
+    let pecasFiltradas = estoquePecas.filter(peca => {
+        const termo = filtro.toLowerCase();
+        const codigoMatch = peca.codigo.toLowerCase().includes(termo);
+        const nomeMatch = peca.nome.toLowerCase().includes(termo);
+        const categoriaMatchTermo = peca.categoria.toLowerCase().includes(termo);
+        const categoriaFiltroMatch = categoria === '' || peca.categoria.toLowerCase() === categoria.toLowerCase();
+        return (codigoMatch || nomeMatch || categoriaMatchTermo) && categoriaFiltroMatch;
+    });
+    pecasFiltradas.sort((a, b) => b.id - a.id);
+    const inicio = (paginaAtualPecas - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    const pecasPaginadas = pecasFiltradas.slice(inicio, fim);
+    pecasPaginadas.forEach((peca, index) => {
+        const newRow = tabela.insertRow();
+        newRow.innerHTML = `
+            <td>${peca.codigo}</td>
+            <td>${peca.nome}</td>
+            <td>${peca.categoria.toUpperCase()}</td>
+            <td>${peca.quantidade}</td>
+            <td>R$ ${formatarValor(peca.preco)}</td>
+            <td>R$ ${formatarValor(peca.quantidade * peca.preco)}</td>
+            <td>${formatarData(peca.data)}</td>
+            <td class="action-buttons">
+                <button class="editar" onclick="abrirModalEditarPeca(${peca.id})"><i class="fas fa-edit"></i></button>
+                <button class="remover" onclick="removerPeca(${peca.id})"><i class="fas fa-trash-alt"></i></button>
+            </td>
+        `;
+    });
+    document.getElementById('btn-ver-mais-pecas').style.display = (pecasFiltradas.length > fim) ? 'block' : 'none';
+}
+
+function removerPeca(id) {
+    if(confirm('Tem certeza que deseja remover esta peça do inventário?')){
+        estoquePecas = estoquePecas.filter(peca => peca.id !== id);
+        salvarDados();
+        atualizarTabelaPecas();
+    }
+}
+
+function abrirModalEditarPeca(id) {
+    const peca = estoquePecas.find(p => p.id === id);
+    if (peca) {
+        document.getElementById('editarPecaId').value = peca.id;
+        document.getElementById('editarCodigo').value = peca.codigo;
+        document.getElementById('editarNome').value = peca.nome;
+        document.getElementById('editarCategoria').value = peca.categoria;
+        document.getElementById('editarQuantidade').value = peca.quantidade;
+        document.getElementById('editarPreco').value = peca.preco;
+        document.getElementById('modalEditarPeca').style.display = 'flex';
+    }
+}
+
+function fecharModalEditarPeca() {
+    document.getElementById('modalEditarPeca').style.display = 'none';
+}
+
+function filtrarInventarioPorCategoria(categoria) {
+    paginaAtualPecas = 1;
+    filtroInventarioAtivo = categoria;
+    atualizarTabelaPecas(document.getElementById('filtroInventario').value, categoria);
+    document.querySelectorAll('#pecas-view .filtro-botoes button').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`#pecas-view .filtro-botoes button[onclick*="'${categoria}'"]`).classList.add('active');
+}
+
+let carrinhoVendas = [];
+let pecaNaoEncontrada = null;
+
+function fecharModalVendas() {
+    const modal = document.getElementById('modalVendas');
+    modal.style.display = 'none';
+    document.getElementById('vendaComprador').value = '';
+    document.getElementById('vendaVendedor').value = '';
+    document.getElementById('vendaFormaPagamento').value = '';
+    document.getElementById('vendaParcelas').value = '';
+    document.getElementById('vendaItemNome').value = '';
+    document.getElementById('vendaItemQuantidade').value = '';
+    document.getElementById('vendaItemPreco').value = '';
+    document.getElementById('parcelas-group').style.display = 'none';
+    document.getElementById('btnGerarParcelas').style.display = 'none';
+    document.getElementById('parcelas-detalhes').innerHTML = '';
+    carrinhoVendas = [];
+    atualizarTabelaItensVenda();
+}
+
+function abrirModalAdicionarPecaRapido() {
+    document.getElementById('modalAdicionarPecaRapido').style.display = 'flex';
+    if (pecaNaoEncontrada) {
+        document.getElementById('rapidoNome').value = pecaNaoEncontrada;
+    }
+}
+
+function fecharModalAdicionarPecaRapido() {
+    document.getElementById('modalAdicionarPecaRapido').style.display = 'none';
+}
+
+function adicionarItemVenda() {
+    const itemInput = document.getElementById('vendaItemNome');
+    const qtdInput = document.getElementById('vendaItemQuantidade');
+    const precoInput = document.getElementById('vendaItemPreco');
+    const nome = itemInput.value;
+    const quantidade = parseInt(qtdInput.value);
+    const preco = parseFloat(precoInput.value);
+
+    if (nome && quantidade > 0 && preco >= 0) {
+        const estoqueItem = estoquePecas.find(p => p.nome.toLowerCase() === nome.toLowerCase());
+        
+        if (estoqueItem) { 
+            carrinhoVendas.push({ nome: nome, quantidade: quantidade, precoUnitario: preco, codigo: estoqueItem.codigo || '' });
+            atualizarTabelaItensVenda();
+            itemInput.value = '';
+            qtdInput.value = '';
+            precoInput.value = '';
+            itemInput.focus();
+        } else {
+            alert('Item não encontrado no estoque. Use o botão "Adicionar Peça" se for um item novo.');
+        }
+    } else {
+        alert('Por favor, preencha todos os campos do item corretamente.');
+    }
+}
+
+function removerItemVenda(index) {
+    carrinhoVendas.splice(index, 1);
+    atualizarTabelaItensVenda();
+}
+
+function atualizarTabelaItensVenda() {
+    const tabela = document.getElementById('tabelaItensVenda').getElementsByTagName('tbody')[0];
+    tabela.innerHTML = '';
+    let total = 0;
+    carrinhoVendas.forEach((item, index) => {
+        const subtotal = item.quantidade * item.precoUnitario;
+        total += subtotal;
+        const newRow = tabela.insertRow();
+        newRow.innerHTML = `
+            <td>${item.nome}</td>
+            <td>${item.quantidade}</td>
+            <td>R$ ${formatarValor(item.precoUnitario)}</td>
+            <td>R$ ${formatarValor(subtotal)}</td>
+            <td><span class="remover-item" onclick="removerItemVenda(${index})">&times;</span></td>
+        `;
+    });
+    document.getElementById('carrinhoVendas-total').textContent = `Total: R$ ${formatarValor(total)}`;
+}
+
+function confirmarVenda() {
+    if (carrinhoVendas.length === 0) {
+        alert('O carrinho de vendas está vazio. Adicione itens antes de confirmar.');
+        return;
+    }
+    const comprador = document.getElementById('vendaComprador').value.trim();
+    const vendedor = document.getElementById('vendaVendedor').value.trim();
+    const formaPagamento = document.getElementById('vendaFormaPagamento').value;
+    if (!comprador || !formaPagamento) {
+        alert('O nome do comprador e a forma de pagamento são obrigatórios.');
+        return;
+    }
+    for (const itemVendido of carrinhoVendas) {
+        const itemEstoque = estoquePecas.find(p => p.nome.toLowerCase() === itemVendido.nome.toLowerCase());
+        if (itemEstoque) {
+            itemEstoque.quantidade -= itemVendido.quantidade;
+        }
+    }
+    const totalVenda = carrinhoVendas.reduce((total, item) => total + (item.quantidade * item.precoUnitario), 0);
+    const novaVenda = {
+        id: Date.now(),
+        comprador: comprador,
+        vendedor: vendedor,
+        itens: [...carrinhoVendas],
+        valorTotal: totalVenda,
+        dataVenda: new Date().toISOString().slice(0, 10),
+        formaPagamento: formaPagamento,
+        parcelas: []
+    };
+    if (formaPagamento === 'Boleto') {
+        document.querySelectorAll('.parcela-item').forEach((item, index) => {
+            const valorText = item.querySelector('span').textContent.match(/R\$\s(.*)/)[1];
+            const valor = parseFloat(valorText.replace('.', '').replace(',', '.'));
+            const vencimento = item.querySelector('.data-vencimento').value;
+            novaVenda.parcelas.push({ numero: index + 1, valor: valor, vencimento: vencimento });
+        });
+    }
+    historicoVendas.push(novaVenda);
+    salvarDados();
+    atualizarTabelaPecas();
+    atualizarTabelaVendas();
+    fecharModalVendas();
+}
+
+function atualizarTabelaVendas(filtro = '', append = false) {
+    const tabela = document.getElementById('tabelaVendas').getElementsByTagName('tbody')[0];
+    if (!append) {
+        tabela.innerHTML = '';
+    }
+    let vendasFiltradas = historicoVendas.filter(venda => {
+        const termo = filtro.toLowerCase();
+        const compradorMatch = venda.comprador.toLowerCase().includes(termo);
+        const itensMatch = venda.itens.some(item => item.nome.toLowerCase().includes(termo));
+        return compradorMatch || itensMatch;
+    });
+    vendasFiltradas.sort((a, b) => b.id - a.id);
+    const inicio = (paginaAtualVendas - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    const vendasPaginadas = vendasFiltradas.slice(inicio, fim);
+    vendasPaginadas.forEach(venda => {
+        const newRow = tabela.insertRow();
+        const itensFormatados = venda.itens.map(item => `${item.nome} (${item.quantidade})`).join(', ');
+        newRow.innerHTML = `
+            <td>${venda.comprador}</td>
+            <td>${itensFormatados}</td>
+            <td>${venda.vendedor || 'Não informado'}</td>
+            <td>R$ ${formatarValor(venda.valorTotal)}</td>
+            <td>${formatarData(venda.dataVenda)}</td>
+            <td>${venda.formaPagamento}</td>
+            <td class="action-buttons">
+                <button class="imprimir" onclick="imprimirNotaVenda(${venda.id})"><i class="fas fa-print"></i></button>
+                <button class="remover" onclick="removerVenda(${venda.id})"><i class="fas fa-trash-alt"></i></button>
+            </td>
+        `;
+    });
+    document.getElementById('btn-ver-mais-vendas').style.display = (vendasFiltradas.length > fim) ? 'block' : 'none';
+}
+
+function removerVenda(id) {
+    if(confirm('Tem certeza que deseja remover esta venda? Esta ação não pode ser desfeita.')) {
+        historicoVendas = historicoVendas.filter(venda => venda.id !== id);
+        salvarDados();
+        atualizarTabelaVendas();
+    }
+}
+
+
+// ==========================================================
+// FUNÇÕES - FILTROS, SAÍDAS E PEDIDOS
+// ==========================================================
+
+function adicionarFiltro(event) {
+    event.preventDefault();
+    const form = document.getElementById('formFiltro');
+    const filtro = {
+        id: Date.now(),
+        codigo: form.codigoFiltro.value.toUpperCase().trim(),
+        categoria: form.categoriaFiltro.value.toLowerCase().trim(),
+        quantidade: parseInt(form.quantidadeFiltro.value),
+        data: form.dataFiltro.value
+    };
+    estoqueFiltros.push(filtro);
+    salvarDados();
+    atualizarTabelaFiltros();
+    form.reset();
+}
+
+function atualizarTabelaFiltros(filtro = '', categoria = '', append = false) {
+    const tabela = document.getElementById('tabelaFiltros').getElementsByTagName('tbody')[0];
+    if (!append) {
+        tabela.innerHTML = '';
+    }
+    let filtrosFiltrados = estoqueFiltros.filter(f => {
+        const termo = filtro.toLowerCase();
+        const codigoMatch = f.codigo.toLowerCase().includes(termo);
+        const categoriaMatchTermo = f.categoria.toLowerCase().includes(termo);
+        const categoriaFiltroMatch = categoria === '' || f.categoria.toLowerCase() === categoria.toLowerCase();
+        return (codigoMatch || categoriaMatchTermo) && categoriaFiltroMatch;
+    });
+    filtrosFiltrados.sort((a, b) => b.id - a.id);
+    const inicio = (paginaAtualFiltros - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    const filtrosPaginados = filtrosFiltrados.slice(inicio, fim);
+    filtrosPaginados.forEach(item => {
+        const newRow = tabela.insertRow();
+        newRow.innerHTML = `
+            <td>${item.codigo}</td>
+            <td>${item.categoria.toUpperCase()}</td>
+            <td>${item.quantidade}</td>
+            <td>${formatarData(item.data)}</td>
+            <td class="action-buttons">
+                <button class="remover" onclick="removerFiltro(${item.id})"><i class="fas fa-trash-alt"></i></button>
+            </td>
+        `;
+    });
+    document.getElementById('btn-ver-mais-filtros').style.display = (filtrosFiltrados.length > fim) ? 'block' : 'none';
+}
+
+function removerFiltro(id) {
+    if(confirm('Tem certeza que deseja remover este filtro do inventário?')){
+        estoqueFiltros = estoqueFiltros.filter(filtro => filtro.id !== id);
+        salvarDados();
+        atualizarTabelaFiltros();
+    }
+}
+
+function filtrarInventarioFiltrosPorCategoria(categoria) {
+    paginaAtualFiltros = 1;
+    filtroInventarioFiltrosAtivo = categoria;
+    atualizarTabelaFiltros(document.getElementById('filtroInventarioFiltros').value, categoria);
+    document.querySelectorAll('#filtro-botoes-filtros button').forEach(btn => btn.classList.remove('active'));
+    document.querySelector(`#filtro-botoes-filtros button[onclick*="'${categoria}'"]`).classList.add('active');
+}
+
+function registrarSaidaFiltro(event) {
+    event.preventDefault();
+    const form = document.getElementById('formSaidaFiltro');
+    const codigo = form.saidaCodigo.value.toUpperCase().trim();
+    const quantidade = parseInt(form.saidaQuantidade.value);
+    const itemEstoqueIndex = estoqueFiltros.findIndex(f => f.codigo === codigo);
+    if (itemEstoqueIndex !== -1 && estoqueFiltros[itemEstoqueIndex].quantidade >= quantidade) {
+        estoqueFiltros[itemEstoqueIndex].quantidade -= quantidade;
+        const novaSaida = {
+            id: Date.now(),
+            funcionario: form.saidaFuncionario.value.trim(),
+            codigo: codigo,
+            quantidade: quantidade,
+            dataSaida: new Date().toISOString().slice(0, 10),
+            vendedor: form.saidaVendedor.value.trim()
+        };
+        historicoSaidasFiltros.push(novaSaida);
+        salvarDados();
+        atualizarTabelaFiltros();
+        atualizarTabelaSaidasFiltros();
+        fecharModalSaidasFiltros();
+        alert('Saída registrada com sucesso!');
+    } else if (itemEstoqueIndex === -1) {
+        alert('Item não encontrado no estoque.');
+    } else {
+        alert('Quantidade indisponível em estoque.');
+    }
+}
+
+function atualizarTabelaSaidasFiltros(filtro = '', append = false) {
+    const tabela = document.getElementById('tabelaSaidasFiltros').getElementsByTagName('tbody')[0];
+    if(!append) {
+        tabela.innerHTML = '';
+    }
+    let saidasFiltradas = historicoSaidasFiltros.filter(saida => {
+        const termo = filtro.toLowerCase();
+        const codigoMatch = saida.codigo.toLowerCase().includes(termo);
+        const funcionarioMatch = saida.funcionario.toLowerCase().includes(termo);
+        return codigoMatch || funcionarioMatch;
+    });
+    saidasFiltradas.sort((a, b) => b.id - a.id);
+    const inicio = (paginaAtualSaidas - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    const saidasPaginadas = saidasFiltradas.slice(inicio, fim);
+    saidasPaginadas.forEach(saida => {
+        const newRow = tabela.insertRow();
+        newRow.innerHTML = `
+            <td>${saida.funcionario}</td>
+            <td>${saida.codigo}</td>
+            <td>${saida.vendedor || 'Não informado'}</td>
+            <td>${saida.quantidade}</td>
+            <td>${formatarData(saida.dataSaida)}</td>
+            <td class="action-buttons">
+                <button class="remover" onclick="removerSaidaFiltro(${saida.id})"><i class="fas fa-trash-alt"></i></button>
+            </td>
+        `;
+    });
+    document.getElementById('btn-ver-mais-saidas').style.display = (saidasFiltradas.length > fim) ? 'block' : 'none';
+}
+
+function removerSaidaFiltro(id) {
+    if(confirm('Tem certeza que deseja remover este registro de saída?')){
+        historicoSaidasFiltros = historicoSaidasFiltros.filter(saida => saida.id !== id);
+        salvarDados();
+        atualizarTabelaSaidasFiltros();
+    }
+}
+
+function registrarPedidoFiltro(event) {
+    event.preventDefault();
+    const form = document.getElementById('formPedidoFiltro');
+    const novoPedido = {
+        id: Date.now(),
+        codigo: form.pedidoCodigo.value.toUpperCase().trim(),
+        quantidade: parseInt(form.pedidoQuantidade.value),
+        dataPedido: new Date().toISOString().slice(0, 10),
+    };
+    historicoPedidosFiltros.push(novoPedido);
+    salvarDados();
+    atualizarTabelaPedidosFiltros();
+    fecharModalPedidosFiltros();
+    alert('Pedido registrado com sucesso!');
+}
+
+function atualizarTabelaPedidosFiltros(filtro = '', append = false) {
+    const tabela = document.getElementById('tabelaPedidosFiltros').getElementsByTagName('tbody')[0];
+    if(!append) {
+        tabela.innerHTML = '';
+    }
+    let pedidosFiltrados = historicoPedidosFiltros.filter(pedido => {
+        const termo = filtro.toLowerCase();
+        return pedido.codigo.toLowerCase().includes(termo);
+    });
+    pedidosFiltrados.sort((a, b) => b.id - a.id);
+    const inicio = (paginaAtualPedidos - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    const pedidosPaginados = pedidosFiltrados.slice(inicio, fim);
+    pedidosPaginados.forEach(pedido => {
+        const newRow = tabela.insertRow();
+        newRow.innerHTML = `
+            <td>${pedido.codigo}</td>
+            <td>${pedido.quantidade}</td>
+            <td>${formatarData(pedido.dataPedido)}</td>
+            <td class="action-buttons">
+                <button class="remover" onclick="removerPedidoFiltro(${pedido.id})"><i class="fas fa-trash-alt"></i></button>
+            </td>
+        `;
+    });
+    document.getElementById('btn-ver-mais-pedidos').style.display = (pedidosFiltrados.length > fim) ? 'block' : 'none';
+}
+
+function removerPedidoFiltro(id) {
+    if(confirm('Tem certeza que deseja remover este pedido?')){
+        historicoPedidosFiltros = historicoPedidosFiltros.filter(pedido => pedido.id !== id);
+        salvarDados();
+        atualizarTabelaPedidosFiltros();
+    }
+}
+
+function fecharModalSaidasFiltros() {
+    document.getElementById('modalSaidasFiltros').style.display = 'none';
+    document.getElementById('formSaidaFiltro').reset();
+}
+
+function fecharModalPedidosFiltros() {
+    document.getElementById('modalPedidosFiltros').style.display = 'none';
+    document.getElementById('formPedidoFiltro').reset();
+}
+
+// ==========================================================
+// FUNÇÕES - CLIENTES
+// ==========================================================
+
+function adicionarCliente(event) {
+    event.preventDefault();
+    const form = document.getElementById('formCliente');
+    const cliente = {
+        id: Date.now(),
+        nome: form.nomeCliente.value.trim(),
+        documento: form.documentoCliente.value.trim(),
+        tipoContribuinte: form['cliente-tipo-contribuinte'].value,
+        ie: form['cliente-ie'].value.trim(),
+        telefone: form.telefoneCliente.value.trim(),
+        email: form.emailCliente.value.trim(),
+        cep: form.cepCliente.value.trim(),
+        logradouro: form.logradouroCliente.value.trim(),
+        numero: form.numeroCliente.value.trim(),
+        bairro: form.bairroCliente.value.trim(),
+        cidade: form.cidadeCliente.value.trim(),
+        estado: form.estadoCliente.value.trim().toUpperCase()
+    };
+    clientes.push(cliente);
+    salvarDados();
+    atualizarTabelaClientes();
+    form.reset();
+}
+
+function atualizarTabelaClientes(filtro = '', append = false) {
+    const tabela = document.getElementById('tabelaClientes').getElementsByTagName('tbody')[0];
+    if(!append) {
+        tabela.innerHTML = '';
+    }
+    let clientesFiltrados = clientes.filter(cliente => {
+        const termo = filtro.toLowerCase();
+        return cliente.nome.toLowerCase().includes(termo) || (cliente.documento && cliente.documento.includes(termo));
+    });
+    clientesFiltrados.sort((a, b) => b.id - a.id);
+    const inicio = (paginaAtualClientes - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    const clientesPaginados = clientesFiltrados.slice(inicio, fim);
+    clientesPaginados.forEach(cliente => {
+        const newRow = tabela.insertRow();
+        newRow.innerHTML = `
+            <td>${cliente.nome}</td>
+            <td>${cliente.documento || 'N/A'}</td>
+            <td>${cliente.telefone || 'N/A'}</td>
+            <td>${cliente.email || 'N/A'}</td>
+            <td class="action-buttons">
+                <button class="editar" onclick="abrirModalEditarCliente(${cliente.id})"><i class="fas fa-edit"></i></button>
+                <button class="remover" onclick="removerCliente(${cliente.id})"><i class="fas fa-trash-alt"></i></button>
+            </td>
+        `;
+    });
+    document.getElementById('btn-ver-mais-clientes').style.display = (clientesFiltrados.length > fim) ? 'block' : 'none';
+}
+
+function removerCliente(id) {
+    if(confirm('Tem certeza que deseja remover este cliente?')){
+        clientes = clientes.filter(cliente => cliente.id !== id);
+        salvarDados();
+        atualizarTabelaClientes();
+    }
+}
+
+function abrirModalEditarCliente(id) {
+    const cliente = clientes.find(c => c.id === id);
+    if(cliente){
+        document.getElementById('editarClienteId').value = cliente.id;
+        document.getElementById('editarNomeCliente').value = cliente.nome;
+        document.getElementById('editarDocumentoCliente').value = cliente.documento;
+        document.getElementById('editarTelefoneCliente').value = cliente.telefone;
+        document.getElementById('editarEmailCliente').value = cliente.email;
+        document.getElementById('editarCepCliente').value = cliente.cep;
+        document.getElementById('editarLogradouroCliente').value = cliente.logradouro;
+        document.getElementById('editarNumeroCliente').value = cliente.numero;
+        document.getElementById('editarBairroCliente').value = cliente.bairro;
+        document.getElementById('editarCidadeCliente').value = cliente.cidade;
+        document.getElementById('editarEstadoCliente').value = cliente.estado;
+        document.getElementById('modalEditarCliente').style.display = 'flex';
+    }
+}
+
+function fecharModalEditarCliente(){
+    document.getElementById('modalEditarCliente').style.display = 'none';
+}
+function imprimirNotaVenda(vendaId) {
+    const venda = historicoVendas.find(v => v.id === vendaId);
+    if (!venda) {
+        alert('Registro de venda não encontrado!');
+        return;
+    }
+
+    const clienteEncontrado = clientes.find(c => c.nome.toLowerCase() === venda.comprador.toLowerCase()) || {};
+
+    let itensHtml = '';
+    venda.itens.forEach((item, index) => {
+        itensHtml += `
+            <tr>
+                <td class="align-center">${index + 1}</td>
+                <td>${item.nome}</td>
+                <td class="align-center">UN</td>
+                <td class="align-center">${item.quantidade}</td>
+                <td class="align-right">R$ ${formatarValor(item.precoUnitario)}</td>
+                <td class="align-right">R$ ${formatarValor(item.quantidade * item.precoUnitario)}</td>
+            </tr>
+        `;
+    });
+    
+    let totalItens = venda.itens.reduce((acc, item) => acc + item.quantidade, 0);
+    itensHtml += `
+        <tr class="total-row">
+            <td colspan="3"><strong>TOTAL</strong></td>
+            <td class="align-center"><strong>${totalItens}</strong></td>
+            <td></td>
+            <td class="align-right"><strong>R$ ${formatarValor(venda.valorTotal)}</strong></td>
+        </tr>
+    `;
+
+    let pagamentoHtml = `
+        <div class="section">
+            <div class="section-title">CONDIÇÕES DE PAGAMENTO</div>
+            <div class="payment-details">
+                <p><strong>Forma de Pagamento:</strong> ${venda.formaPagamento}</p>
+            </div>
+    `;
+    if (venda.formaPagamento === 'Boleto' && venda.parcelas && venda.parcelas.length > 0) {
+        pagamentoHtml += `<div class="parcelas-container"><h4>Detalhamento das Parcelas</h4>`;
+        venda.parcelas.forEach(p => {
+            pagamentoHtml += `
+                <div class="parcela-item">
+                    <span><strong>Parcela ${p.numero}:</strong> R$ ${formatarValor(p.valor)}</span>
+                    <span><strong>Vencimento:</strong> ${formatarData(p.vencimento)}</span>
+                </div>
+            `;
+        });
+        pagamentoHtml += `</div>`;
+    }
+    pagamentoHtml += `</div>`;
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`<html><head><title>Recibo de Venda Nº ${venda.id}</title>`);
+    printWindow.document.write(`<style>
+        /* --- AJUSTE PARA PÁGINA CHEIA --- */
+        @page {
+            size: A4;
+            margin: 0; /* Remove as margens externas da impressora */
+        }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11pt;
+            color: #333;
+            background-color: #fff;
+            margin: 0; /* Remove a margem padrão do corpo do HTML */
+        }
+        .page {
+            width: 100%;
+            min-height: 100vh;
+            padding: 30px; /* Cria uma margem interna para o conteúdo não colar na borda */
+            box-sizing: border-box; /* Garante que o padding não aumente o tamanho total */
+        }
+        /* --- FIM DO AJUSTE --- */
+        
+        /* CABEÇALHO COM LOGOS */
+        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1A3E29; padding-bottom: 15px; }
+        .logo-container { display: flex; align-items: center; gap: 20px; }
+        .logo-container img { max-height: 60px; }
+        .receipt-info { text-align: right; }
+        .receipt-info h2 { margin: 0; font-size: 16pt; color: #1A3E29; }
+        .receipt-info p { margin: 5px 0 0 0; font-size: 10pt; }
+        
+        .seller-info { padding: 10px 0; font-size: 10pt; background-color: #f8f9fa; text-align: center; margin-top: 15px; border-radius: 4px; }
+
+        /* SEÇÕES */
+        .section { margin-top: 20px; }
+        .section-title { background-color: #1A3E29; color: #fff; padding: 8px 12px; font-weight: bold; font-size: 10pt; border-radius: 4px 4px 0 0; }
+        .details-content { border: 1px solid #e0e0e0; border-top: none; padding: 15px; border-radius: 0 0 4px 4px; }
+        .client-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+        .client-details p { margin: 3px 0; font-size: 10pt; }
+        
+        /* TABELA DE PRODUTOS */
+        .products-table { width: 100%; border-collapse: collapse; }
+        .products-table th, .products-table td { padding: 10px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        .products-table thead th { background-color: #f8f9fa; font-size: 9pt; font-weight: bold; text-transform: uppercase; }
+        .products-table .total-row td { background-color: #f8f9fa; font-weight: bold; }
+        
+        /* PAGAMENTO E PARCELAS */
+        .payment-details { padding: 10px 0; }
+        .payment-details p { margin: 0; font-size: 10pt; }
+        .parcelas-container { margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 10px; }
+        .parcelas-container h4 { margin: 0 0 10px 0; font-size: 10pt; }
+        .parcela-item { display: flex; justify-content: space-between; font-size: 10pt; padding: 5px 0; }
+        
+        /* RODAPÉ */
+        .footer { text-align: right; margin-top: 25px; }
+        .totals-summary p { margin: 5px 0; font-size: 11pt; }
+        .totals-summary .grand-total { font-size: 16pt; font-weight: bold; color: #1A3E29; }
+        .signature-area { margin-top: 60px; text-align: center; }
+        .signature-area p { display: inline-block; border-top: 1px solid #333; padding: 5px 40px 0 40px; font-size: 10pt; }
+        
+        .align-right { text-align: right; }
+        .align-center { text-align: center; }
+    </style>`);
+    printWindow.document.write('</head><body onload="window.print(); window.close();">');
+    printWindow.document.write(`
+        <div class="page">
+            <div class="header">
+                <div class="logo-container">
+                    <img src="https://i.imgur.com/IZ5McOp.png" alt="Logo Theze Soluções Agrícolas">
+                    <img src="https://i.imgur.com/3udGOtr.png" alt="Logo Theze Tratores">
+                </div>
+                <div class="receipt-info">
+                    <h2>RECIBO DE VENDA</h2>
+                    <p><strong>Nº:</strong> ${venda.id}</p>
+                    <p><strong>Data:</strong> ${formatarData(venda.dataVenda)}</p>
+                </div>
+            </div>
+
+            <div class="seller-info">
+                <strong>Vendedor(a):</strong> ${venda.vendedor || 'Não informado'}
+            </div>
+
+            <div class="section">
+                <div class="section-title">DADOS DO CLIENTE</div>
+                <div class="details-content client-details">
+                    <div>
+                        <p><strong>Cliente:</strong> ${clienteEncontrado.nome || venda.comprador}</p>
+                        <p><strong>Endereço:</strong> ${clienteEncontrado.logradouro || ''}, ${clienteEncontrado.numero || ''}</p>
+                        <p><strong>Cidade:</strong> ${clienteEncontrado.cidade || ''} / ${clienteEncontrado.estado || ''}</p>
+                    </div>
+                    <div>
+                        <p><strong>CNPJ/CPF:</strong> ${clienteEncontrado.documento || 'Não informado'}</p>
+                        <p><strong>Telefone:</strong> ${clienteEncontrado.telefone || 'Não informado'}</p>
+                        <p><strong>E-mail:</strong> ${clienteEncontrado.email || 'Não informado'}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">PRODUTOS E SERVIÇOS</div>
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th class="align-center">Item</th>
+                            <th>Descrição</th>
+                            <th class="align-center">Und.</th>
+                            <th class="align-center">Qtd.</th>
+                            <th class="align-right">Vlr. Unitário</th>
+                            <th class="align-right">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itensHtml}
+                    </tbody>
+                </table>
+            </div>
+            
+            ${pagamentoHtml}
+
+            <div class="footer">
+                <div class="totals-summary">
+                    <p>Total Produtos: R$ ${formatarValor(venda.valorTotal)}</p>
+                    <p class="grand-total">VALOR TOTAL: R$ ${formatarValor(venda.valorTotal)}</p>
+                </div>
+                <div class="signature-area">
+                    <p>Assinatura do Cliente</p>
+                </div>
+            </div>
+        </div>
+    `);
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+}
+// ==========================================================
+// FUNÇÕES - NOTAS FISCAIS
+// ==========================================================
+function imprimirDanfe(nfId) {
+    const nf = notasFiscais.find(n => n.id === nfId);
+    if (!nf) {
+        alert('Nota Fiscal não encontrada!');
+        return;
+    }
+
+    let produtosHtml = '';
+    nf.produtos.forEach(p => {
+        produtosHtml += `
+            <tr>
+                <td>${p.codigo || ''}</td>
+                <td>${p.desc}</td>
+                <td>${p.ncm}</td>
+                <td class="align-center">${p.csosn}</td>
+                <td class="align-center">${p.cfop}</td>
+                <td class="align-center">${p.un}</td>
+                <td class="align-right">${formatarValor(p.qtd)}</td>
+                <td class="align-right">${formatarValor(p.valorUnit)}</td>
+                <td class="align-right">${formatarValor(p.qtd * p.valorUnit)}</td>
+                <td class="align-right">0,00</td>
+                <td class="align-right">0,00</td>
+                <td class="align-right">0,00</td>
+            </tr>
+        `;
+    });
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`<html><head><title>DANFE Nº ${nf.numero}</title>`);
+    printWindow.document.write(`<style>
+        @page { size: A4; margin: 0; }
+        body { font-family: 'Arial', sans-serif; font-size: 7pt; color: #000; margin: 0; }
+        .danfe-container { width: 100%; min-height: 100vh; padding: 15px; box-sizing: border-box; }
+        .box { border: 1px solid #000; padding: 2px; }
+        .flex-container { display: flex; }
+        .flex-item { flex-grow: 1; }
+        .flex-col { flex-direction: column; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .font-small { font-size: 6pt; }
+        .font-large { font-size: 9pt; }
+        .font-xl { font-size: 12pt; }
+        .font-bold { font-weight: bold; }
+        .no-border { border: none; }
+        .border-right { border-right: 1px solid #000; }
+        .border-bottom { border-bottom: 1px solid #000; }
+        .border-left { border-left: 1px solid #000; }
+        .p-1 { padding: 4px; }
+        .m-0 { margin: 0; }
+        .mt-1 { margin-top: 5px; }
+        .label { text-transform: uppercase; margin-bottom: 2px; }
+        .content { font-weight: bold; min-height: 12px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #000; padding: 2px 4px; vertical-align: top; }
+        th { font-weight: normal; text-align: center; }
+    </style>`);
+    printWindow.document.write('</head><body onload="window.print(); window.close();">');
+    printWindow.document.write(`
+    <div class="danfe-container">
+        <div class="flex-container box">
+            <div class="flex-item p-1" style="max-width: 200px; text-align:center;">
+                <img src="https://i.imgur.com/IZ5McOp.png" alt="Logo" style="max-height: 50px;">
+                <p class="font-bold m-0">THEZE SOLUCOES AGRICOLAS</p>
+                <p class="m-0">RUA PEDRO ANTONIO AVELAR, 51-CASA</p>
+                <p class="m-0">ALTO DA BOA VISTA - Monte Aprazivel - SP</p>
+            </div>
+            <div class="flex-item flex-container flex-col border-left" style="max-width: 300px;">
+                <div class="box no-border text-center">
+                    <h1 class="font-xl font-bold m-0">DANFE</h1>
+                    <p class="m-0 font-bold">Documento Auxiliar da Nota Fiscal Eletrônica</p>
+                    <p class="m-0">0-ENTRADA</p>
+                    <p class="m-0"><span class="box p-1">1</span> 1- SAÍDA</p>
+                </div>
+            </div>
+            <div class="flex-item border-left p-1">
+                <div class="label">Nº.</div>
+                <div class="content text-center font-large">${String(nf.numero).padStart(9, '0')}</div>
+                <div class="label">Série: <span class="font-bold">${nf.serie}</span> Folha: <span class="font-bold">1/1</span></div>
+                <div class="label mt-1">CHAVE DE ACESSO</div>
+                <div class="content text-center"></div>
+                <div class="label mt-1">PROTOCOLO DE AUTORIZAÇÃO DE USO</div>
+                <div class="content"></div>
+            </div>
+        </div>
+
+        <div class="flex-container box mt-1">
+            <div class="flex-item p-1" style="flex-basis: 65%;"><div class="label">NATUREZA DA OPERAÇÃO</div><div class="content">${nf.naturezaOperacao || 'Venda de mercadoria'}</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">INSCRIÇÃO ESTADUAL</div><div class="content">${nf.emitente?.ie || '462108731110'}</div></div>
+        </div>
+        <div class="flex-container box" style="border-top: none;">
+            <div class="flex-item p-1" style="flex-basis: 65%;"><div class="label">INSC. ESTADUAL DO SUBST. TRIBUT</div><div class="content"></div></div>
+            <div class="flex-item p-1 border-left"><div class="label">CNPJ</div><div class="content">${nf.emitente?.cnpj || '52.946.873/0001-95'}</div></div>
+        </div>
+        
+        <div class="section-title box mt-1">DESTINATÁRIO/REMETENTE</div>
+        <div class="flex-container box" style="border-top: none;">
+            <div class="flex-item p-1" style="flex-basis: 50%;"><div class="label">NOME/RAZÃO SOCIAL</div><div class="content">${nf.destinatario.nome}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 25%;"><div class="label">CNPJ/CPF</div><div class="content">${nf.destinatario.documento}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 25%;"><div class="label">DATA DA EMISSÃO</div><div class="content text-center">${formatarData(nf.data)}</div></div>
+        </div>
+        <div class="flex-container box" style="border-top: none;">
+            <div class="flex-item p-1" style="flex-basis: 50%;"><div class="label">ENDEREÇO</div><div class="content">${nf.destinatario.logradouro}, ${nf.destinatario.numero}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 25%;"><div class="label">BAIRRO/DISTRITO</div><div class="content">${nf.destinatario.bairro}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 25%;"><div class="label">CEP</div><div class="content">${nf.destinatario.cep}</div></div>
+        </div>
+        <div class="flex-container box" style="border-top: none;">
+            <div class="flex-item p-1" style="flex-basis: 50%;"><div class="label">MUNICÍPIO</div><div class="content">${nf.destinatario.cidade}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 10%;"><div class="label">UF</div><div class="content text-center">${nf.destinatario.estado}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 20%;"><div class="label">FONE/FAX</div><div class="content">${nf.destinatario.telefone || ''}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 20%;"><div class="label">INSCRIÇÃO ESTADUAL</div><div class="content">${nf.destinatario.ie}</div></div>
+        </div>
+
+        <div class="section-title box mt-1">FATURA/DUPLICATA</div>
+        <div class="flex-container box" style="border-top: none; min-height: 40px; justify-content: space-around;">
+             </div>
+
+        <div class="section-title box mt-1">CÁLCULO DO IMPOSTO</div>
+        <div class="flex-container box" style="border-top: none;">
+            <div class="flex-item p-1"><div class="label">BASE DE CÁLCULO DO ICMS</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">VALOR DO ICMS</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">BASE DE CÁLC. ICMS S.T.</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">VALOR DO ICMS SUBST.</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">VALOR TOTAL DOS PRODUTOS</div><div class="content text-right">${formatarValor(nf.valor)}</div></div>
+        </div>
+        <div class="flex-container box" style="border-top: none;">
+            <div class="flex-item p-1"><div class="label">VALOR DO FRETE</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">VALOR DO SEGURO</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">DESCONTO</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">OUTRAS DESPESAS</div><div class="content text-right">0,00</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">VALOR TOTAL DA NOTA</div><div class="content text-right font-bold">${formatarValor(nf.valor)}</div></div>
+        </div>
+
+        <div class="section-title box mt-1">TRANSPORTADOR/VOLUMES TRANSPORTADOS</div>
+        <div class="flex-container box" style="border-top: none;">
+            <div class="flex-item p-1" style="flex-basis: 35%;"><div class="label">NOME/RAZÃO SOCIAL</div><div class="content">${nf.transportador?.nome || ''}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 15%;"><div class="label">FRETE POR CONTA</div><div class="content">${nf.transportador?.modalidadeFrete || '9-Sem Frete'}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 15%;"><div class="label">CÓDIGO ANTT</div><div class="content">${nf.transportador?.antt || ''}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 15%;"><div class="label">PLACA DO VEÍCULO</div><div class="content">${nf.transportador?.placa || ''}</div></div>
+            <div class="flex-item p-1 border-left" style="flex-basis: 20%;"><div class="label">CNPJ/CPF</div><div class="content">${nf.transportador?.doc || ''}</div></div>
+        </div>
+        
+        <div class="section-title box mt-1">DADOS DOS PRODUTOS/SERVIÇOS</div>
+        <table class="box" style="border-top: none;">
+            <thead>
+                <tr>
+                    <th>CÓD. PROD.</th>
+                    <th style="width: 35%;">DESCRIÇÃO DO PRODUTO</th>
+                    <th>NCM/SH</th>
+                    <th>CSOSN</th>
+                    <th>CFOP</th>
+                    <th>UN</th>
+                    <th>QUANT.</th>
+                    <th>V. UNIT.</th>
+                    <th>V. TOTAL</th>
+                    <th>B. CÁLC. ICMS</th>
+                    <th>VLR. ICMS</th>
+                    <th>VLR. IPI</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${produtosHtml}
+            </tbody>
+        </table>
+
+        <div class="section-title box mt-1">DADOS ADICIONAIS</div>
+        <div class="flex-container box" style="border-top: none; min-height: 80px;">
+            <div class="flex-item p-1" style="width: 65%;"><div class="label">INFORMAÇÕES COMPLEMENTARES</div><div class="content">${nf.infoComplementar || ''}</div></div>
+            <div class="flex-item p-1 border-left"><div class="label">RESERVADO AO FISCO</div></div>
+        </div>
+    </div>
+    `);
+    printWindow.document.write('</body></html>');
+    printWindow.document.close();
+}
+function atualizarTabelaNotasFiscais() {
+    const tabela = document.getElementById('tabelaNotasFiscais')?.getElementsByTagName('tbody')[0];
+    if (!tabela) return;
+    tabela.innerHTML = '';
+
+    notasFiscais.sort((a, b) => b.numero - a.numero).forEach(nf => {
+        const newRow = tabela.insertRow();
+        const situacaoClasse = { 'Aprovada': 'status-aprovada', 'Corrigida': 'status-corrigida', 'Cancelada': 'status-cancelada' }[nf.situacao] || '';
+        const emailClasse = { 'Não enviado': 'status-nao-enviado', 'Visualizado': 'status-visualizado' }[nf.statusEmail] || '';
+
+        newRow.innerHTML = `
+            <td>#${nf.numero}</td>
+            <td>${formatarData(nf.data)}</td>
+            <td>${nf.destinatario.nome}</td>
+            <td>R$ ${formatarValor(nf.valor)}</td>
+            <td><span class="status-tag ${situacaoClasse}">${nf.situacao}</span></td>
+            <td><span class="status-tag ${emailClasse}">${nf.statusEmail}</span></td>
+            <td class="actions-cell">
+                <div class="actions-dropdown">
+                    <button class="action-buttons" onclick="toggleActionsMenu(event, ${nf.id})"><i class="fas fa-ellipsis-v"></i></button>
+                    <div id="actions-menu-${nf.id}" class="actions-dropdown-menu">
+                        <a href="#" onclick="imprimirDanfe(${nf.id})"><i class="fas fa-print"></i> Imprimir DANFE</a>
+                        <a href="#" onclick="cartaCorrecao(${nf.id})"><i class="fas fa-envelope"></i> Carta de Correção</a>
+                        <a href="#" onclick="cancelarNfe(${nf.id})"><i class="fas fa-times-circle"></i> Cancelar NF-e</a>
+                        <a href="#" class="remover-link" onclick="removerNfe(${nf.id})"><i class="fas fa-trash-alt"></i> Remover NF-e</a>
+                    </div>
+                </div>
+            </td>
+        `;
+    });
+}
+
+function toggleActionsMenu(event, nfId) {
+    event.stopPropagation();
+    document.querySelectorAll('.actions-dropdown-menu').forEach(menu => {
+        if (menu.id !== `actions-menu-${nfId}`) {
+            menu.classList.remove('show-menu');
+        }
+    });
+    const menu = document.getElementById(`actions-menu-${nfId}`);
+    menu.classList.toggle('show-menu');
+}
+
+function adicionarProdutoNFe() {
+    const tabelaBody = document.getElementById('tabela-nfe-produtos').getElementsByTagName('tbody')[0];
+    const newRow = tabelaBody.insertRow();
+    const newRowId = `nfe-produto-row-${Date.now()}`;
+    newRow.id = newRowId;
+    newRow.innerHTML = `
+        <td class="datalist-container"><div class="form-group"><input class="nfe-produto-desc" type="text" placeholder="Descrição do produto" required><div class="datalist-results"></div></div></td>
+        <td class="datalist-container"><div class="form-group"><input class="nfe-produto-ncm" type="text" placeholder="87085019" value="87085019" required><div class="datalist-results"></div></div></td>
+        <td><div class="form-group"><input type="text" placeholder="0102" value="0102" required></div></td>
+        <td class="datalist-container"><div class="form-group"><input class="nfe-produto-cfop" type="text" placeholder="5102" value="5102" required><div class="datalist-results"></div></div></td>
+        <td><div class="form-group"><input type="text" value="UN" required></div></td>
+        <td><div class="form-group"><input type="number" value="1" min="1" oninput="calcularSubtotalNFe(this)" required></div></td>
+        <td><div class="form-group"><input type="number" value="0.00" step="0.01" oninput="calcularSubtotalNFe(this)" required></div></td>
+        <td class="subtotal-produto" style="text-align: right; padding-right: 10px;">R$ 0,00</td>
+        <td class="action-buttons"><button type="button" class="remover" onclick="this.closest('tr').remove()"><i class="fas fa-trash-alt"></i></button></td>
+    `;
+
+    setupDynamicAutocomplete(`#${newRowId} .nfe-produto-desc`, estoquePecas, 'nome', (peca) => {
+        const row = document.getElementById(newRowId);
+        row.querySelector('input[type="number"][step="0.01"]').value = peca.preco;
+        calcularSubtotalNFe(row.querySelector('input'));
+    });
+    setupDynamicAutocomplete(`#${newRowId} .nfe-produto-ncm`, listaNCM, 'codigo');
+    setupDynamicAutocomplete(`#${newRowId} .nfe-produto-cfop`, listaCFOP, 'codigo');
+}
+
+function calcularSubtotalNFe(element) {
+    const row = element.closest('tr');
+    const qtd = parseFloat(row.cells[5].querySelector('input').value) || 0;
+    const vlrUnit = parseFloat(row.cells[6].querySelector('input').value) || 0;
+    const subtotal = qtd * vlrUnit;
+    row.cells[7].textContent = `R$ ${formatarValor(subtotal)}`;
+}
+
+
+function salvarNFe(event) {
+    event.preventDefault();
+    const form = document.getElementById('form-nfe');
+    let formValido = true;
+    form.querySelectorAll('[required]').forEach(el => {
+        el.classList.remove('invalid');
+        if (!el.value) {
+            el.classList.add('invalid');
+            formValido = false;
+        }
+    });
+
+    if (!formValido) {
+        alert('Por favor, preencha todos os campos obrigatórios marcados em vermelho.');
+        return;
+    }
+
+    let valorTotal = 0;
+    const produtos = [];
+    const produtosRows = document.getElementById('tabela-nfe-produtos').getElementsByTagName('tbody')[0].rows;
+    if (produtosRows.length === 0) {
+        alert('Adicione pelo menos um produto à nota fiscal.');
+        return;
+    }
+    for(let row of produtosRows) {
+        const subtotalText = row.cells[7].textContent.replace('R$ ', '').replace('.', '').replace(',', '.');
+        const produto = {
+            desc: row.cells[0].querySelector('input').value,
+            ncm: row.cells[1].querySelector('input').value,
+            csosn: row.cells[2].querySelector('input').value,
+            cfop: row.cells[3].querySelector('input').value,
+            un: row.cells[4].querySelector('input').value,
+            qtd: parseFloat(row.cells[5].querySelector('input').value),
+            valorUnit: parseFloat(row.cells[6].querySelector('input').value)
+        };
+        produtos.push(produto);
+        valorTotal += parseFloat(subtotalText);
+    }
+
+    const destinatarioNome = document.getElementById('nfe-destinatario').value;
+    const clienteSelecionado = clientes.find(c => c.nome === destinatarioNome) || {};
+
+    const novaNF = {
+        id: Date.now(),
+        numero: parseInt(document.getElementById('nfe-numero').value),
+        serie: parseInt(document.getElementById('nfe-serie').value),
+        data: document.getElementById('nfe-data-emissao').value,
+        destinatario: {
+            nome: destinatarioNome,
+            documento: clienteSelecionado.documento || 'Não informado',
+            ie: document.getElementById('nfe-ie').value,
+            logradouro: clienteSelecionado.logradouro || '',
+            numero: clienteSelecionado.numero || '',
+            bairro: clienteSelecionado.bairro || '',
+            cidade: clienteSelecionado.cidade || '',
+            estado: clienteSelecionado.estado || ''
+        },
+        produtos: produtos,
+        valor: valorTotal,
+        situacao: 'Aprovada',
+        statusEmail: 'Não enviado'
+    };
+
+    notasFiscais.push(novaNF);
+    salvarDados();
+    atualizarTabelaNotasFiscais();
+    alert('NF-e gerada com sucesso!');
+    switchView('notas-fiscais-view');
+}
+
+function removerNfe(nfId) {
+    if (confirm(`Tem certeza que deseja remover esta NF-e? Esta ação não pode ser desfeita.`)) {
+        notasFiscais = notasFiscais.filter(nf => nf.id !== nfId);
+        salvarDados();
+        atualizarTabelaNotasFiscais();
+    }
+}
+
+function cartaCorrecao(nfId) { alert(`Gerando Carta de Correção para a NF ID: ${nfId}`); }
+function cancelarNfe(nfId) { alert(`Cancelando NF-e ID: ${nfId}`); }
+
+
+// ==========================================================
+// FUNÇÕES GERAIS E UTILITÁRIAS
+// ==========================================================
+
+function gerarRelatorioVendas(){
+    const dataInicio = document.getElementById('dataInicioRelatorio').value;
+    const dataFim = document.getElementById('dataFimRelatorio').value;
+    let vendasFiltradas = historicoVendas;
+    if(dataInicio){
+        vendasFiltradas = vendasFiltradas.filter(venda => venda.dataVenda >= dataInicio);
+    }
+    if(dataFim){
+        vendasFiltradas = vendasFiltradas.filter(venda => venda.dataVenda <= dataFim);
+    }
+    const dados = vendasFiltradas.map(venda => {
+        const itens = venda.itens.map(item => `${item.nome} (${item.quantidade}) - R$ ${formatarValor(item.precoUnitario)}`).join(' | ');
+        return {'ID da Venda': venda.id, 'Comprador': venda.comprador, 'Vendedor': venda.vendedor, 'Data da Venda': formatarData(venda.dataVenda), 'Itens': itens, 'Valor Total': parseFloat(venda.valorTotal), 'Forma de Pagamento': venda.formaPagamento};
+    });
+    exportarParaExcel(dados, 'Relatorio_Vendas_GrupoTheze.xlsx');
+}
+
+function gerarRelatorioSaidas(){
+    const dataInicio = document.getElementById('dataInicioRelatorio').value;
+    const dataFim = document.getElementById('dataFimRelatorio').value;
+    let saidasFiltradas = historicoSaidasFiltros;
+    if(dataInicio){
+        saidasFiltradas = saidasFiltradas.filter(saida => saida.dataSaida >= dataInicio);
+    }
+    if(dataFim){
+        saidasFiltradas = saidasFiltradas.filter(saida => saida.dataSaida <= dataFim);
+    }
+    const dados = saidasFiltradas.map(saida => ({'ID da Saída': saida.id, 'Funcionário': saida.funcionario, 'Código': saida.codigo, 'Quantidade': saida.quantidade, 'Data da Saída': formatarData(saida.dataSaida)}));
+    exportarParaExcel(dados, 'Relatorio_Saidas_Filtros_GrupoTheze.xlsx');
+}
+
+function gerarRelatorioPedidos(){
+    const dataInicio = document.getElementById('dataInicioRelatorio').value;
+    const dataFim = document.getElementById('dataFimRelatorio').value;
+    let pedidosFiltrados = historicoPedidosFiltros;
+    if(dataInicio){
+        pedidosFiltrados = pedidosFiltrados.filter(pedido => pedido.dataPedido >= dataInicio);
+    }
+    if(dataFim){
+        pedidosFiltrados = pedidosFiltrados.filter(pedido => pedido.dataPedido <= dataFim);
+    }
+    const dados = pedidosFiltrados.map(pedido => ({'ID do Pedido': pedido.id, 'Código': pedido.codigo, 'Quantidade': pedido.quantidade, 'Data do Pedido': formatarData(pedido.dataPedido)}));
+    exportarParaExcel(dados, 'Relatorio_Pedidos_GrupoTheze.xlsx');
+}
+
+function gerarRelatorioInventarioFiltros(){
+    const dados = estoqueFiltros.map(filtro => ({'Código': filtro.codigo, 'Categoria': filtro.categoria, 'Quantidade': filtro.quantidade, 'Data de Entrada': formatarData(filtro.data)}));
+    exportarParaExcel(dados, 'Relatorio_Inventario_Filtros_GrupoTheze.xlsx');
+}
+
+function exportarParaExcel(data, filename){
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Relatório');
+    XLSX.writeFile(wb, filename);
+}
+
+function salvarDados(){
+    localStorage.setItem('estoquePecas', JSON.stringify(estoquePecas));
+    localStorage.setItem('historicoVendas', JSON.stringify(historicoVendas));
+    localStorage.setItem('estoqueFiltros', JSON.stringify(estoqueFiltros));
+    localStorage.setItem('historicoSaidasFiltros', JSON.stringify(historicoSaidasFiltros));
+    localStorage.setItem('historicoPedidosFiltros', JSON.stringify(historicoPedidosFiltros));
+    localStorage.setItem('clientes', JSON.stringify(clientes));
+    localStorage.setItem('notasFiscais', JSON.stringify(notasFiscais));
+}
+
+function formatarData(data){
+    if(!data) return 'N/A';
+    const dataObj = new Date(data);
+    const userTimezoneOffset = dataObj.getTimezoneOffset() * 60000;
+    const correctedDate = new Date(dataObj.getTime() + userTimezoneOffset);
+    return correctedDate.toLocaleDateString('pt-BR');
+}
+
+function formatarValor(valor){
+    if (typeof valor !== 'number') {
+        valor = parseFloat(valor) || 0;
+    }
+    return valor.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+function validarCNPJ(cnpj) {
+    cnpj = cnpj.replace(/[^\d]+/g, '');
+    if (cnpj == '' || cnpj.length != 14 || /^(\d)\1+$/.test(cnpj)) return false;
+    let tamanho = cnpj.length - 2;
+    let numeros = cnpj.substring(0, tamanho);
+    let digitos = cnpj.substring(tamanho);
+    let soma = 0;
+    let pos = tamanho - 7;
+    for (let i = tamanho; i >= 1; i--) {
+        soma += numeros.charAt(tamanho - i) * pos--;
+        if (pos < 2) pos = 9;
+    }
+    let resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
+    if (resultado != digitos.charAt(0)) return false;
+    tamanho = tamanho + 1;
+    numeros = cnpj.substring(0, tamanho);
+    soma = 0;
+    pos = tamanho - 7;
+    for (let i = tamanho; i >= 1; i--) {
+        soma += numeros.charAt(tamanho - i) * pos--;
+        if (pos < 2) pos = 9;
+    }
+    resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
+    if (resultado != digitos.charAt(1)) return false;
+    return true;
+}
+
+function setupAutocomplete(inputId, resultsId, data, key, onSelectCallback){
+    const input = document.getElementById(inputId);
+    const resultsContainer = document.getElementById(resultsId);
+    if(!input || !resultsContainer) return;
+    input.addEventListener('input', () => {
+        const termo = input.value.toLowerCase();
+        resultsContainer.innerHTML = '';
+        if(termo.length < 1) { resultsContainer.style.display = 'none'; return; }
+        const filteredData = data.filter(item => item[key].toLowerCase().includes(termo));
+        const resultados = filteredData.slice(0, 5);
+        if (resultados.length > 0) resultsContainer.style.display = 'block';
+        else resultsContainer.style.display = 'none';
+
+        resultados.forEach(item => {
+            const div = document.createElement('div');
+            div.classList.add('datalist-results-item');
+            div.textContent = item[key];
+            div.onclick = () => {
+                input.value = item[key];
+                resultsContainer.style.display = 'none';
+                if(onSelectCallback) onSelectCallback(item);
+            };
+            resultsContainer.appendChild(div);
+        });
+    });
+}
+
+function setupDynamicAutocomplete(querySelector, data, key, onSelectCallback) {
+    const input = document.querySelector(querySelector);
+    const resultsContainer = input.nextElementSibling;
+    if (!input || !resultsContainer) return;
+
+    input.addEventListener('input', () => {
+        const termo = input.value.toLowerCase();
+        resultsContainer.innerHTML = '';
+        if (termo.length < 1) { resultsContainer.style.display = 'none'; return; }
+
+        const displayKey = (key === 'codigo') ? 'descricao' : 'nome';
+        const filteredData = data.filter(item =>
+            item[key].toLowerCase().includes(termo) ||
+            (item[displayKey] && item[displayKey].toLowerCase().includes(termo))
+        );
+        const resultados = filteredData.slice(0, 5);
+
+        if (resultados.length > 0) resultsContainer.style.display = 'block';
+        else resultsContainer.style.display = 'none';
+
+        resultados.forEach(item => {
+            const div = document.createElement('div');
+            div.classList.add('datalist-results-item');
+            div.textContent = `${item[key]} - ${item[displayKey] || ''}`.trim();
+            div.onclick = () => {
+                input.value = item[key];
+                resultsContainer.style.display = 'none';
+                if(onSelectCallback) onSelectCallback(item);
+            };
+            resultsContainer.appendChild(div);
+        });
+    });
+}
+
+async function buscarCep(cepId, logradouroId, bairroId, cidadeId, estadoId){
+    const cepInput = document.getElementById(cepId);
+    const cep = cepInput.value.replace(/\D/g, '');
+    if(cep.length === 8){
+        try {
+            const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+            if(!response.ok) throw new Error('Erro na rede');
+            const data = await response.json();
+            if(!data.erro){
+                document.getElementById(logradouroId).value = data.logradouro;
+                document.getElementById(bairroId).value = data.bairro;
+                document.getElementById(cidadeId).value = data.localidade;
+                document.getElementById(estadoId).value = data.uf;
+            } else {
+                alert('CEP não encontrado.');
+            }
+        } catch(error){
+            console.error('Erro ao buscar CEP:', error);
+            alert('Não foi possível buscar o CEP. Verifique sua conexão com a internet.');
+        }
+    }
+}
+
+// ==========================================================
+// INICIALIZAÇÃO E EVENT LISTENERS
+// ==========================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    switchView('pecas-view');
+    atualizarTabelaPecas();
+    atualizarTabelaVendas();
+    atualizarTabelaFiltros();
+    atualizarTabelaSaidasFiltros();
+    atualizarTabelaPedidosFiltros();
+    atualizarTabelaClientes();
+    atualizarTabelaNotasFiscais();
+
+    // Autocompletes
+    setupAutocomplete('vendaItemNome', 'vendaItemNomeResults', estoquePecas, 'nome');
+    setupAutocomplete('vendaComprador', 'vendaCompradorResults', clientes, 'nome');
+    setupAutocomplete('saidaCodigo', 'saidaCodigoResults', estoqueFiltros, 'codigo');
+    setupAutocomplete('pedidoCodigo', 'pedidoCodigoResults', estoqueFiltros, 'codigo');
+    setupAutocomplete('nfe-destinatario', 'nfe-destinatario-results', clientes, 'nome', (cliente) => {
+        const tipoContribuinteSelect = document.getElementById('nfe-tipo-contribuinte');
+        const ieInput = document.getElementById('nfe-ie');
+
+        document.getElementById('nfe-doc').value = cliente.documento || '';
+        document.getElementById('nfe-logradouro').value = cliente.logradouro || '';
+        document.getElementById('nfe-numero-end').value = cliente.numero || '';
+        document.getElementById('nfe-bairro').value = cliente.bairro || '';
+        document.getElementById('nfe-cidade-uf').value = cliente.cidade ? `${cliente.cidade}/${cliente.estado}`: '';
+
+        tipoContribuinteSelect.value = cliente.tipoContribuinte || 'contribuinte';
+        tipoContribuinteSelect.disabled = false;
+        
+        if (cliente.tipoContribuinte === 'isento') {
+            ieInput.value = 'ISENTO';
+            ieInput.readOnly = true;
+        } else {
+            ieInput.value = cliente.ie || '';
+            ieInput.readOnly = false;
+        }
+    });
+
+    // Event Listeners dos formulários
+    document.getElementById('formPeca').addEventListener('submit', adicionarPeca);
+    document.getElementById('formEditarPeca').addEventListener('submit', function(event){
+        event.preventDefault();
+        const id = parseInt(document.getElementById('editarPecaId').value);
+        const pecaIndex = estoquePecas.findIndex(p => p.id === id);
+        if(pecaIndex !== -1){
+            estoquePecas[pecaIndex].codigo = document.getElementById('editarCodigo').value.toUpperCase().trim();
+            estoquePecas[pecaIndex].nome = document.getElementById('editarNome').value.trim();
+            estoquePecas[pecaIndex].categoria = document.getElementById('editarCategoria').value.toLowerCase().trim();
+            estoquePecas[pecaIndex].quantidade = parseInt(document.getElementById('editarQuantidade').value);
+            estoquePecas[pecaIndex].preco = parseFloat(document.getElementById('editarPreco').value).toFixed(2);
+            salvarDados();
+            atualizarTabelaPecas();
+            fecharModalEditarPeca();
+        }
+    });
+    document.getElementById('formFiltro').addEventListener('submit', adicionarFiltro);
+    document.getElementById('formCliente').addEventListener('submit', adicionarCliente);
+    document.getElementById('formEditarCliente').addEventListener('submit', function(event){
+        event.preventDefault();
+        const id = parseInt(document.getElementById('editarClienteId').value);
+        const clienteIndex = clientes.findIndex(c => c.id === id);
+        if(clienteIndex !== -1){
+            clientes[clienteIndex].nome = document.getElementById('editarNomeCliente').value.trim();
+            clientes[clienteIndex].documento = document.getElementById('editarDocumentoCliente').value.trim();
+            clientes[clienteIndex].telefone = document.getElementById('editarTelefoneCliente').value.trim();
+            clientes[clienteIndex].email = document.getElementById('editarEmailCliente').value.trim();
+            clientes[clienteIndex].cep = document.getElementById('editarCepCliente').value.trim();
+            clientes[clienteIndex].logradouro = document.getElementById('editarLogradouroCliente').value.trim();
+            clientes[clienteIndex].numero = document.getElementById('editarNumeroCliente').value.trim();
+            clientes[clienteIndex].bairro = document.getElementById('editarBairroCliente').value.trim();
+            clientes[clienteIndex].cidade = document.getElementById('editarCidadeCliente').value.trim();
+            clientes[clienteIndex].estado = document.getElementById('editarEstadoCliente').value.trim();
+            salvarDados();
+            atualizarTabelaClientes();
+            fecharModalEditarCliente();
+        }
+    });
+    document.getElementById('formSaidaFiltro').addEventListener('submit', registrarSaidaFiltro);
+    document.getElementById('formPedidoFiltro').addEventListener('submit', registrarPedidoFiltro);
+    document.getElementById('formAdicionarPecaRapido').addEventListener('submit', function(event){
+        event.preventDefault();
+        const form = event.target;
+        const novaPeca = {id: Date.now(), codigo: form.rapidoCodigo.value.toUpperCase().trim(), nome: form.rapidoNome.value.trim(), categoria: form.rapidoCategoria.value.toLowerCase().trim(), quantidade: parseInt(form.rapidoQuantidade.value), preco: parseFloat(form.rapidoPreco.value).toFixed(2), data: new Date().toISOString().slice(0, 10)};
+        estoquePecas.push(novaPeca);
+        salvarDados();
+        atualizarTabelaPecas();
+        fecharModalAdicionarPecaRapido();
+        document.getElementById('vendaItemNome').value = novaPeca.nome;
+        document.getElementById('vendaItemQuantidade').value = 1;
+        document.getElementById('vendaItemPreco').value = novaPeca.preco;
+        adicionarItemVenda();
+        form.reset();
+        document.getElementById('btnAdicionarPeca').style.display = 'none';
+    });
+    document.getElementById('form-nfe').addEventListener('submit', salvarNFe);
+
+
+    // Event Listeners dos Filtros
+    document.getElementById('filtroInventario').addEventListener('input', (e) => { paginaAtualPecas = 1; atualizarTabelaPecas(e.target.value, filtroInventarioAtivo); });
+    document.getElementById('filtroVendas').addEventListener('input', (e) => { paginaAtualVendas = 1; atualizarTabelaVendas(e.target.value); });
+    document.getElementById('filtroInventarioFiltros').addEventListener('input', (e) => { paginaAtualFiltros = 1; atualizarTabelaFiltros(e.target.value, filtroInventarioFiltrosAtivo); });
+    document.getElementById('filtroSaidas').addEventListener('input', (e) => { paginaAtualSaidas = 1; atualizarTabelaSaidasFiltros(e.target.value); });
+    document.getElementById('filtroPedidos').addEventListener('input', (e) => { paginaAtualPedidos = 1; atualizarTabelaPedidosFiltros(e.target.value); });
+    document.getElementById('filtroClientes').addEventListener('input', (e) => { paginaAtualClientes = 1; atualizarTabelaClientes(e.target.value); });
+    
+
+    // Event Listeners dos botões de Abrir Modal
+    document.getElementById('abrirModalVendas').onclick = () => document.getElementById('modalVendas').style.display = 'flex';
+    document.getElementById('abrirModalSaidasFiltros').onclick = () => document.getElementById('modalSaidasFiltros').style.display = 'flex';
+    document.getElementById('abrirModalPedidosFiltros').onclick = () => document.getElementById('modalPedidosFiltros').style.display = 'flex';
+    document.getElementById('gerarRelatorioInventarioFiltrosBtn').addEventListener('click', gerarRelatorioInventarioFiltros);
+    document.getElementById('btn-nova-nfe').addEventListener('click', () => switchView('nova-nfe-view'));
+
+
+    // Event Listeners para botões "Ver Mais"
+    document.getElementById('btn-ver-mais-pecas').addEventListener('click', () => { paginaAtualPecas++; atualizarTabelaPecas(document.getElementById('filtroInventario').value, filtroInventarioAtivo, true); });
+    document.getElementById('btn-ver-mais-vendas').addEventListener('click', () => { paginaAtualVendas++; atualizarTabelaVendas(document.getElementById('filtroVendas').value, true); });
+    document.getElementById('btn-ver-mais-filtros').addEventListener('click', () => { paginaAtualFiltros++; atualizarTabelaFiltros(document.getElementById('filtroInventarioFiltros').value, filtroInventarioFiltrosAtivo, true); });
+    document.getElementById('btn-ver-mais-saidas').addEventListener('click', () => { paginaAtualSaidas++; atualizarTabelaSaidasFiltros(document.getElementById('filtroSaidas').value, true); });
+    document.getElementById('btn-ver-mais-pedidos').addEventListener('click', () => { paginaAtualPedidos++; atualizarTabelaPedidosFiltros(document.getElementById('filtroPedidos').value, true); });
+    document.getElementById('btn-ver-mais-clientes').addEventListener('click', () => { paginaAtualClientes++; atualizarTabelaClientes(document.getElementById('filtroClientes').value, true); });
+    
+
+    // Lógica específica de formulários
+    document.getElementById('vendaFormaPagamento').addEventListener('change', function(){
+        const parcelasGroup = document.getElementById('parcelas-group');
+        const btnGerarParcelas = document.getElementById('btnGerarParcelas');
+        if(this.value === 'Boleto' || this.value === 'Cartão de Crédito'){
+            parcelasGroup.style.display = 'block';
+        } else {
+            parcelasGroup.style.display = 'none';
+            btnGerarParcelas.style.display = 'none';
+            document.getElementById('parcelas-detalhes').innerHTML = '';
+        }
+    });
+    document.getElementById('vendaParcelas').addEventListener('input', function(){
+        const formaPagamento = document.getElementById('vendaFormaPagamento').value;
+        const btnGerarParcelas = document.getElementById('btnGerarParcelas');
+        if(formaPagamento === 'Boleto' && parseInt(this.value) > 0){
+            btnGerarParcelas.style.display = 'inline-block';
+        } else {
+            btnGerarParcelas.style.display = 'none';
+        }
+    });
+    document.getElementById('btnGerarParcelas').addEventListener('click', function(){
+        const totalText = document.getElementById('carrinhoVendas-total').textContent;
+        const totalValue = parseFloat(totalText.replace('Total: R$ ', '').replace('.', '').replace(',', '.'));
+        const numParcelas = parseInt(document.getElementById('vendaParcelas').value);
+        if(isNaN(totalValue) || totalValue <= 0 || isNaN(numParcelas) || numParcelas <= 0){
+            alert('Adicione itens ao carrinho e defina um número de parcelas válido.');
+            return;
+        }
+        const valorParcela = totalValue / numParcelas;
+        const detalhesContainer = document.getElementById('parcelas-detalhes');
+        detalhesContainer.innerHTML = '<h4>Detalhes das Parcelas</h4>';
+        let dataVencimento = new Date();
+        for(let i = 1; i <= numParcelas; i++){
+            dataVencimento.setMonth(dataVencimento.getMonth() + 1);
+            const dataFormatada = dataVencimento.toISOString().slice(0, 10);
+            const parcelaHTML = `<div class="parcela-item"><span>Parcela ${i}: R$ ${formatarValor(valorParcela)}</span><label>Vencimento: <input type="date" class="data-vencimento" value="${dataFormatada}"></label></div>`;
+            detalhesContainer.innerHTML += parcelaHTML;
+        }
+    });
+    document.getElementById('vendaItemNome').addEventListener('input', () => {
+        const termo = document.getElementById('vendaItemNome').value.toLowerCase();
+        const itemExistente = estoquePecas.find(p => p.nome.toLowerCase() === termo);
+        const btnAdicionarPeca = document.getElementById('btnAdicionarPeca');
+        if(termo.length > 0 && !itemExistente){
+            btnAdicionarPeca.style.display = 'block';
+            pecaNaoEncontrada = termo;
+        } else {
+            btnAdicionarPeca.style.display = 'none';
+            pecaNaoEncontrada = null;
+        }
+    });
+    
+    // CORREÇÃO: Listeners do CEP adicionados
+    document.getElementById('cepCliente').addEventListener('blur', () => buscarCep('cepCliente', 'logradouroCliente', 'bairroCliente', 'cidadeCliente', 'estadoCliente'));
+    document.getElementById('editarCepCliente').addEventListener('blur', () => buscarCep('editarCepCliente', 'editarLogradouroCliente', 'editarBairroCliente', 'editarCidadeCliente', 'editarEstadoCliente'));
+    
+    document.getElementById('cliente-tipo-contribuinte').addEventListener('change', (e) => {
+        const ieInput = document.getElementById('cliente-ie');
+        if (e.target.value === 'isento') {
+            ieInput.value = 'ISENTO';
+            ieInput.readOnly = true;
+            ieInput.classList.remove('invalid');
+        } else {
+            ieInput.value = '';
+            ieInput.readOnly = false;
+        }
+    });
+
+    document.getElementById('documentoCliente').addEventListener('blur', (e) => {
+        const cnpj = e.target.value;
+        const apenasNumeros = cnpj.replace(/[^\d]/g, '');
+        e.target.classList.remove('invalid');
+        if (apenasNumeros.length === 14) {
+             if (!validarCNPJ(cnpj)) {
+                 e.target.classList.add('invalid');
+             }
+        }
+    });
+
+    document.getElementById('nfe-tipo-contribuinte').addEventListener('change', (e) => {
+        const ieInput = document.getElementById('nfe-ie');
+        if (e.target.value === 'isento') {
+            ieInput.value = 'ISENTO';
+            ieInput.readOnly = true;
+        } else {
+            ieInput.value = '';
+            ieInput.readOnly = false;
+        }
+    });
+
+    const setupModalRelatorio = (showVendas, showSaidas, showPedidos) => {
+        document.getElementById('modalRelatorio').style.display = 'flex';
+        document.getElementById('dataInicioRelatorio').value = '';
+        document.getElementById('dataFimRelatorio').value = '';
+        document.querySelector('#modalRelatorio button[onclick*="Vendas"]').style.display = showVendas ? 'inline-block' : 'none';
+        document.querySelector('#modalRelatorio button[onclick*="Saidas"]').style.display = showSaidas ? 'inline-block' : 'none';
+        document.querySelector('#modalRelatorio button[onclick*="Pedidos"]').style.display = showPedidos ? 'inline-block' : 'none';
+    };
+    document.getElementById('abrirModalRelatorioSaidas').addEventListener('click', () => setupModalRelatorio(false, true, false));
+    document.getElementById('abrirModalRelatorioPedidos').addEventListener('click', () => setupModalRelatorio(false, false, true));
+    document.getElementById('abrirModalRelatorio').addEventListener('click', () => setupModalRelatorio(true, false, false));
+});
+
+// << CORREÇÃO: Lógica do Cabeçalho >>
+window.addEventListener("scroll", function() {
+    const header = document.querySelector('header');
+    let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    if (scrollTop > 50) { // Um pequeno limiar para não esconder em rolagens mínimas
+        header.classList.add('header-hidden');
+    } else {
+        header.classList.remove('header-hidden');
+    }
+}, false);
+
+
+window.onclick = function(event){
+    const modals = document.querySelectorAll('.modal');
+    modals.forEach(modal => {
+        if(event.target === modal){
+            modal.style.display = 'none';
+        }
+    });
+    if (!event.target.closest('.actions-dropdown')) {
+        document.querySelectorAll('.actions-dropdown-menu').forEach(menu => {
+            menu.classList.remove('show-menu');
+        });
+    }
+};
+</script>
+</body>
+</html>
